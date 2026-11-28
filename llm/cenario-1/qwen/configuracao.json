@@ -1,0 +1,14 @@
+{
+    "cenario": "Sistema de Gestão de Ordens de Serviço em Campo",
+    "metodo": "Estruturado encadeado (C1 -> C2 -> C3 por etapa, prompts concisos C4)",
+    "modelo": "Qwen 3.7 Plus",
+    "interface": "https://chat.qwen.ai/",
+    "modo": "Pensamento rápido (sem raciocínio estendido)",
+    "chat_novo": true,
+    "busca_web": false,
+    "memoria_plataforma": "Memórias guardadas e histórico de chat de referência desativados; sem instruções personalizadas",
+    "instrucoes_personalizadas": false,
+    "link_chat": "https://chat.qwen.ai/s/edbbbd48-e4ee-4a7a-a1d6-568dc5f7e714?fev=0.3.52",
+    "data_execucao": "2026-11-26",
+    "observacoes": "Modelo Qwen 3.7 Plus no modo de pensamento rápido, sem memória e sem instrução personalizada."
+}

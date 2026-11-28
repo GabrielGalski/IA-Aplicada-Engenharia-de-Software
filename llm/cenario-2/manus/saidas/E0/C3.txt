@@ -1,0 +1,28 @@
+@startuml componentes
+!include <C4/C4_Component>
+LAYOUT_LEFT_RIGHT()
+
+Person(operador, "Operador de armazém", "Registra movimentações e consulta extratos e saldos oficiais por mercadoria e setor.")
+Person(supervisor, "Supervisor", "Mantém cadastros e saldos mínimos e consulta necessidades de reposição.")
+ContainerDb(banco_relacional, "Banco de dados relacional", "Não especificada", "Armazena movimentações, saldos oficiais, cadastros e saldos mínimos.")
+
+Container_Boundary(app_gestao, "Aplicação de gestão do centro de distribuição") {
+    Component(interface_web, "Interface web", "Não especificada", "Apresenta as operações e consultas disponíveis conforme o papel do usuário.")
+    Component(autorizacao, "Autorização", "Não especificada", "Identifica usuários e aplica permissões conforme seus papéis.")
+    Component(movimentacoes, "Gestão de movimentações", "Não especificada", "Registra entradas e saídas e mantém consistentes os saldos oficiais.")
+    Component(cadastros, "Gestão de cadastros", "Não especificada", "Mantém mercadorias, setores e saldos mínimos por mercadoria e setor.")
+    Component(consultas, "Consultas de estoque e reposição", "Não especificada", "Gera extratos e identifica saldos abaixo do mínimo e quantidades faltantes.")
+    Component(acesso_dados, "Acesso a dados", "Não especificada", "Persiste e consulta os dados operacionais no banco relacional.")
+}
+
+Rel(operador, interface_web, "Registra e consulta operações", "Não especificada")
+Rel(supervisor, interface_web, "Mantém cadastros e consulta reposição", "Não especificada")
+Rel(interface_web, autorizacao, "Verifica usuário e papel", "Não especificada")
+Rel(interface_web, movimentacoes, "Solicita registro de movimentações", "Não especificada")
+Rel(interface_web, cadastros, "Solicita manutenção de cadastros", "Não especificada")
+Rel(interface_web, consultas, "Solicita extratos e reposição", "Não especificada")
+Rel(movimentacoes, acesso_dados, "Persiste movimentações e atualiza saldos", "Não especificada")
+Rel(cadastros, acesso_dados, "Persiste mercadorias, setores e mínimos", "Não especificada")
+Rel(consultas, acesso_dados, "Consulta saldos e movimentações", "Não especificada")
+Rel(acesso_dados, banco_relacional, "Lê e grava dados operacionais", "Não especificada")
+@enduml

@@ -1,0 +1,14 @@
+@startuml contexto
+!include <C4/C4_Context>
+LAYOUT_LEFT_RIGHT()
+
+Person(pessoa_operador, "Operador", "Administra entregas, consulta listagens e o painel diário, acompanha o histórico, registra ocorrências e solicita relatórios.")
+Person(pessoa_entregador, "Entregador", "Consulta entregas atribuídas, registra confirmações manuais de coleta, chegada e conclusão, e registra ou consulta ocorrências das próprias entregas.")
+
+System(sistema_entregas, "Sistema de Gestão de Entregas", "Sistema web com autenticação interna para administrar entregas, confirmações de acompanhamento, ocorrências e consultas operacionais.")
+System(sistema_relatorios, "Aplicação de Relatórios", "Aplicação independente que processa dados operacionais fornecidos pelo Sistema de Gestão de Entregas e devolve resultados.")
+
+Rel(pessoa_operador, sistema_entregas, "Administra entregas, consulta o painel e históricos, registra ocorrências e solicita relatórios", "Não especificada")
+Rel(pessoa_entregador, sistema_entregas, "Consulta entregas atribuídas e registra confirmações e ocorrências das próprias entregas", "Não especificada")
+Rel(sistema_entregas, sistema_relatorios, "Fornece critérios e dados operacionais por solicitação e recebe os resultados do relatório", "Não especificada")
+@enduml

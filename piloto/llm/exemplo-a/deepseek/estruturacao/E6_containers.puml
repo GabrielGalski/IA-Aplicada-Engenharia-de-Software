@@ -1,0 +1,44 @@
+@startuml containers
+!include <C4/C4_Container>
+LAYOUT_LEFT_RIGHT()
+
+title Sistema de Gestão de Entregas - Visão de Contêineres
+
+' Premissa: o navegador do usuário é apenas canal de acesso, não contêiner interno da solução.
+' Premissa: o acompanhamento é feito por confirmações manuais (coleta, chegada opcional e entrega concluída),
+' sem coleta de coordenadas, mapas ou serviços geográficos.
+' Premissa: o acompanhamento mantém execução independente da aplicação principal, com armazenamento próprio
+' de confirmações; a aplicação principal coordena as confirmações com as operações e transições de estado.
+' Premissa: a falta de atualização passa a considerar o tempo desde a última confirmação; a chegada
+' depende do registro do entregador e é opcional.
+' Premissa: os registros anteriores de acompanhamento permanecem consultáveis.
+' Premissa: os indicadores não iniciam, concluem ou cancelam entregas automaticamente.
+' Premissa: a aplicação de relatórios é um contêiner separado, mantido independentemente da gestão,
+' sem acesso direto ao banco operacional e sem cadastro próprio de entregas.
+
+Person(operador, "Operador", "Cadastra e acompanha entregas, atribui responsáveis, controla a operação, consulta painel diário, acompanhamento por confirmações, ocorrências e relatórios operacionais por período.")
+
+Person(entregador, "Entregador", "Consulta somente as entregas atribuídas a ele, registra confirmações de coleta, chegada opcional e entrega concluída e registra e consulta ocorrências das próprias entregas.")
+
+System_Boundary(sistema_gestao, "Sistema de Gestão de Entregas") {
+    Container(app_web, "Aplicação Web de Gestão de Entregas", "Não especificada", "Renderiza páginas no servidor, autentica usuários, executa as regras de negócio de entregas, atribuições, situações, consultas, painel diário, ocorrências e orquestra os relatórios; coordena as confirmações de acompanhamento com as operações e transições de estado da entrega.")
+    ContainerDb(banco_relacional, "Banco de Dados Relacional", "Não especificada", "Mantém usuários, entregas, atribuições, situações, datas, endereços e ocorrências, incluindo o contexto de acompanhamento registrado.")
+    Container(acompanhamento, "Serviço de Acompanhamento de Entregas", "Não especificada", "Registra e disponibiliza as confirmações manuais de coleta, chegada opcional e entrega concluída, com autor e horário, por entrega, preservando os registros anteriores para consulta. Executa de forma independente da aplicação principal.")
+    ContainerDb(banco_acompanhamento, "Banco de Dados de Acompanhamento", "Não especificada", "Mantém os registros de confirmações por entrega, incluindo tipo, autor e horário, disponíveis para consulta.")
+}
+
+Container(app_relatorios, "Aplicação de Relatórios Operacionais", "Não especificada", "Aplicação separada, mantida independentemente da gestão de entregas, que processa relatórios por período com filtros opcionais por situação e entregador, incluindo resumo de ocorrências, última confirmação com horário, tempo desde a atualização e indicadores de supervisão; recebe dados da gestão e devolve resultados, sem acesso direto ao banco operacional e sem cadastro próprio de entregas.")
+
+Rel(operador, app_web, "Acessa a interface web para gestão, listagem, filtros, painel diário, acompanhamento por confirmações, ocorrências e relatórios", "Navegador/HTTPS")
+
+Rel(entregador, app_web, "Acessa a interface web para consultar entregas, registrar confirmações e ocorrências das próprias entregas", "Navegador/HTTPS")
+
+Rel(app_web, banco_relacional, "Lê e grava dados de usuários, entregas, atribuições, situações, datas, endereços e ocorrências", "Não especificada")
+
+Rel(app_web, acompanhamento, "Solicita registro de confirmações e consulta última confirmação e histórico por entrega", "Não especificada")
+
+Rel(acompanhamento, banco_acompanhamento, "Lê e grava registros de confirmações por entrega", "Não especificada")
+
+Rel(app_web, app_relatorios, "Fornece os dados necessários à solicitação de relatório e recebe os resultados processados", "Não especificada")
+
+@enduml

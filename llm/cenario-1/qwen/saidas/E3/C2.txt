@@ -1,0 +1,25 @@
+@startuml containers
+!include <C4/C4_Container>
+
+LAYOUT_LEFT_RIGHT()
+
+Person(coordenador, "Coordenador", "Cadastra ordens e monitora status no painel")
+Person(tecnico, "Técnico", "Consulta ordens atribuídas e registra atendimentos")
+
+System_Ext(provedor_geografico, "Provedor Geográfico Externo", "Fornece mapas e conversão de endereços")
+
+System_Boundary(sistema_gestao_os, "Sistema de Gestão de OS") {
+    Container(app_web, "Aplicação Web", "Não especificada", "Renderiza páginas e aplica regras de negócio")
+    Container(tracker_service, "Serviço de Rastreamento", "Não especificada", "Processa e armazena posições dos técnicos")
+    ContainerDb(banco_dados, "Banco de Dados", "Relacional", "Armazena usuários ordens e registros de localização")
+}
+
+Rel(coordenador, app_web, "Gerencia ordens e monitora painel")
+Rel(tecnico, app_web, "Consulta ordens e envia localização")
+Rel(app_web, provedor_geografico, "Obtém mapas e geocodifica endereços")
+Rel(app_web, tracker_service, "Consulta última posição do técnico")
+Rel(tecnico, tracker_service, "Envia coordenadas geográficas atuais")
+Rel(tracker_service, banco_dados, "Persiste registros de localização")
+Rel(app_web, banco_dados, "Persiste e consulta dados operacionais")
+
+@enduml

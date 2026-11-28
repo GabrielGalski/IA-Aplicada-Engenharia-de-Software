@@ -1,0 +1,21 @@
+@startuml containers
+!include <C4/C4_Container>
+
+LAYOUT_LEFT_RIGHT()
+
+Person(operador, "Operador de Armazém", "Registra movimentações e realiza conferências físicas")
+Person(supervisor, "Supervisor", "Mantém cadastros e define saldos mínimos")
+
+System_Boundary(gestao_cd, "Sistema de Gestão de Centro de Distribuição") {
+    Container(app_web, "Aplicação Web Monolítica", "Não especificada", "Fornece interface e regras para gestão e conferência do CD")
+    ContainerDb(banco_dados, "Banco de Dados Relacional", "Não especificada", "Armazena movimentações, saldos, conferências e cadastros")
+}
+
+System_Ext(email_externo, "Serviço de E-mail Externo", "Envia notificações por e-mail")
+
+Rel(operador, app_web, "Registra movimentações, conferências e consulta extratos")
+Rel(supervisor, app_web, "Mantém cadastros e consulta painel de reposição")
+Rel(app_web, banco_dados, "Persiste e consulta dados operacionais")
+Rel(app_web, email_externo, "Envia alertas de saldo mínimo")
+
+@enduml

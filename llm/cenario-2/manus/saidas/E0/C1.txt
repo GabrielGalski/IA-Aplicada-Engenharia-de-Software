@@ -1,0 +1,12 @@
+@startuml contexto
+!include <C4/C4_Context>
+LAYOUT_LEFT_RIGHT()
+
+Person(operador, "Operador de armazém", "Registra movimentações e consulta extratos e saldos oficiais por mercadoria e setor.")
+Person(supervisor, "Supervisor", "Mantém cadastros e saldos mínimos e consulta necessidades de reposição.")
+
+System(sistema_cd, "Sistema de Gestão de Centro de Distribuição", "Registra movimentações e mantém saldos oficiais, cadastros e consultas de reposição do centro de distribuição.")
+
+Rel(operador, sistema_cd, "Registra movimentações e consulta saldos", "Não especificada")
+Rel(supervisor, sistema_cd, "Mantém cadastros e consulta reposição", "Não especificada")
+@enduml

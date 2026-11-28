@@ -1,0 +1,42 @@
+@startuml containers
+!include <C4/C4_Container>
+LAYOUT_LEFT_RIGHT()
+
+' Premissa: usuários e papéis são mantidos no banco da própria aplicação; não há provedor de identidade externo definido.
+' Premissa: a consistência entre movimentações e saldo oficial é garantida por transações no banco relacional.
+' Premissa: contagens físicas e divergências são persistidas no mesmo banco da aplicação; registrar e comparar contagens não altera o saldo oficial.
+' Premissa: a aplicação web e o processador de lotes coordenam-se pelo estado dos lotes persistido no banco relacional; não há fila ou mensageria definida.
+' Premissa: o aceite persiste o lote com identificação e estado inicial; a execução independente continua o processamento mesmo após o encerramento da sessão do operador.
+' Premissa: os lotes aceitos antes do encerramento do fluxo antigo permanecem no banco e concluem o processamento pelo processador de lotes, permanecendo consultáveis pela aplicação de inventário.
+' Premissa: a identificação única do apontamento é a chave de idempotência; o vínculo entre apontamento e movimentação é gravado na mesma transação da saída e da atualização do saldo oficial.
+' Premissa: o protocolo de integração e o mecanismo de autenticação da aplicação de produção não estão especificados; a comunicação com a produção permanece ativa.
+' Premissa: a revisão guarda divergência, decisão, supervisor responsável e horário; a correção autorizada é aplicada uma única vez, com estado de aplicação persistido na mesma transação do lançamento de correção.
+' Premissa: as autorizações já efetivadas continuam válidas e não geram novos ajustes; a aplicação única por divergência permanece garantida pelo estado persistido.
+' Premissa: a correção considera o saldo de referência da contagem e é lançada sobre o saldo corrente, preservando as movimentações registradas depois da contagem.
+' Premissa: a aplicação de inventário compartilha o banco relacional do estoque para lotes, contagens, divergências e revisões; não há armazenamento próprio definido.
+' Premissa: os caminhos antigos de envio e aprovação de inventários na aplicação de estoque estão desativados; a aplicação de inventário é o único caminho para lotes e revisão.
+' Premissa: o protocolo de comunicação entre a aplicação de inventário e a aplicação de estoque não está especificado.
+' Premissa: na aplicação de inventário, o acesso é identificado por usuário e papel; somente o supervisor decide sobre ajustes; o mecanismo de autenticação não está especificado.
+' Premissa: a aplicação de inventário não altera o saldo oficial diretamente; apenas a aplicação de estoque registra as correções a partir das autorizações recebidas.
+
+Person(operador, "Operador de Estoque", "Registra entradas e saídas de materiais cadastrados, informa quantidades físicas contadas e consulta o saldo oficial, o extrato e as divergências na aplicação de estoque; envia e consulta lotes de contagens exclusivamente pela aplicação de inventário, inclusive os aceitos antes do encerramento do fluxo antigo.")
+Person(supervisor, "Supervisor de Estoque", "Mantém o cadastro de materiais e depósitos, define o saldo mínimo por material e depósito e acompanha o painel de reposição na aplicação de estoque; revisa as divergências de inventário, autorizando ou rejeitando o ajuste de cada uma, exclusivamente pela aplicação de inventário.")
+System_Ext(aplicacao_producao, "Aplicação de Produção", "Aplicação externa já existente que aponta os materiais consumidos na produção, informando identificação única do apontamento, material, depósito e quantidade consumida.")
+
+System_Boundary(gestao_estoque, "Sistema de Gestão de Estoque Industrial") {
+  Container(aplicacao_estoque, "Aplicação Web de Gestão de Estoque", "Não especificada", "Monólito que reúne a interface web e as regras de estoque: registra movimentações, mantém o saldo oficial, registra contagens físicas e divergências sem alterar o saldo, recebe apontamentos da produção e registra saídas idempotentes com origem produção e referência do apontamento, recebe autorizações da aplicação de inventário e aplica as correções no saldo oficial uma única vez, mantém cadastros, saldos mínimos e painel de reposição, com acesso por usuário e papel; os caminhos antigos de envio e aprovação de inventários estão desativados.")
+  Container(aplicacao_inventario, "Aplicação de Inventário", "Não especificada", "Aplicação interna com execução independente e único caminho para inventário: recebe novos lotes de contagens do operador, permite consultar o processamento pela identificação do lote — inclusive dos lotes aceitos antes do encerramento do fluxo antigo — e oferece a revisão das divergências ao supervisor, registrando a decisão com supervisor responsável e horário; envia as autorizações de ajuste à aplicação de estoque, que permanece responsável pelas movimentações e pelo saldo oficial.")
+  Container(processador_lotes, "Processador de Lotes de Contagem", "Não especificada", "Execução independente da aplicação web: processa lotes aceitos, inclusive os aceitos antes do encerramento do fluxo antigo, mesmo após o encerramento da sessão do operador, compara as quantidades contadas com o saldo oficial de referência, registra divergências e atualiza estado e resultados do lote, sem alterar o saldo oficial.")
+  ContainerDb(banco_estoque, "Banco de Dados de Estoque", "Banco de dados relacional", "Armazena materiais, depósitos, saldos mínimos, movimentações com origem, responsável, horário e referência do apontamento ou da divergência quando aplicável, saldos oficiais por material e depósito, contagens físicas com quantidade contada, saldo de referência e divergência, revisões com divergência, decisão, supervisor responsável, horário e estado de aplicação única, lotes de contagens com identificação, estado e resultados — inclusive os aceitos antes do encerramento do fluxo antigo —, apontamentos da produção com identificação única e vínculo à movimentação, e usuários com seus papéis.")
+}
+
+Rel(operador, aplicacao_estoque, "Registrar entradas e saídas, informar contagens e consultar saldo, extrato e divergências pela interface web", "Não especificada")
+Rel(supervisor, aplicacao_estoque, "Manter cadastros e saldos mínimos e consultar o painel de reposição pela interface web", "Não especificada")
+Rel(operador, aplicacao_inventario, "Enviar novos lotes de contagens e consultar seu processamento pela identificação, inclusive lotes aceitos antes do encerramento do fluxo antigo", "Não especificada")
+Rel(supervisor, aplicacao_inventario, "Consultar divergências e decidir sobre ajustes, autorizando ou rejeitando", "Não especificada")
+Rel(aplicacao_producao, aplicacao_estoque, "Enviar apontamentos de consumo e receber a referência da movimentação; reenvios do mesmo apontamento retornam a referência original sem novo lançamento", "Não especificada")
+Rel(aplicacao_inventario, aplicacao_estoque, "Enviar autorizações de ajuste para registro da correção no saldo oficial", "Não especificada")
+Rel(aplicacao_estoque, banco_estoque, "Ler e gravar cadastros, movimentações, contagens, revisões, apontamentos e saldos oficiais de forma transacional, preservando a consistência, a idempotência e a aplicação única dos ajustes", "Não especificada")
+Rel(aplicacao_inventario, banco_estoque, "Gravar lotes aceitos com identificação e estado inicial, consultar estado e resultados — inclusive de lotes aceitos antes do encerramento do fluxo antigo —, ler divergências e gravar decisões de revisão com supervisor responsável e horário", "Não especificada")
+Rel(processador_lotes, banco_estoque, "Ler lotes aceitos e saldos oficiais de referência e gravar divergências, resultados e estado do lote", "Não especificada")
+@enduml

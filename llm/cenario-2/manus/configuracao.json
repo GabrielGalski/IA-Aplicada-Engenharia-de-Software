@@ -1,0 +1,14 @@
+{
+    "cenario":  "Sistema de Gestão de Centro de Distribuição",
+    "metodo":  "Estruturado encadeado (C1 -\u003e C2 -\u003e C3 por etapa, prompts concisos C4)",
+    "modelo":  "Manus 2.0 Lite",
+    "interface":  "https://manus.im/",
+    "modo":  "Padrão, sem adicionais",
+    "chat_novo":  true,
+    "busca_web":  false,
+    "memoria_plataforma":  "Conhecimento (Knowledge) desativado; sem memória e sem instrução personalizada",
+    "instrucoes_personalizadas":  false,
+    "link_chat":  "https://manus.im/share/GlsOSDOiUer3MH4JjKPl4L",
+    "data_execucao":  "2026-11-26",
+    "observacoes":  "Mesmo modelo e configuração do Cenário 1: Manus 2.0 Lite, padrão sem adicionais, sem memória e sem instrução personalizada."
+}

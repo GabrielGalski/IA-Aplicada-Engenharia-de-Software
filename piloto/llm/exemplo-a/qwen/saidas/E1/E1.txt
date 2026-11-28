@@ -1,0 +1,103 @@
+@startuml contexto
+!include <C4/C4_Context>
+LAYOUT_LEFT_RIGHT()
+
+' Premissa: destinatários são apenas dados da entrega e não acessam a aplicação, por isso não são modelados como pessoas.
+' Premissa: o escopo não prevê sistemas externos, provedor de identidade externo ou integrações; a autenticação é interna ao sistema.
+' Premissa: protocolo de acesso pelo navegador não foi definido, portanto a tecnologia das comunicações permanece "Não especificada".
+' Premissa: os relatórios operacionais são consultas somente de leitura feitas pela mesma interface web já utilizada; não há exportação, agendamento, novo sistema ou integração no escopo.
+
+Person(operador, "Operador", "Cadastra e acompanha todas as entregas, atribui ou substitui responsáveis, cancela entregas, controla a operação pelo painel e pela listagem e consulta relatórios por período de criação das entregas.")
+Person(entregador, "Entregador", "Consulta somente as entregas que lhe estão atribuídas e registra o início e a conclusão do transporte.")
+
+System(sistema_gestao_entregas, "Sistema de Gestão de Entregas", "Sistema web com autenticação interna que organiza entregas locais, atribuições, situações, consultas, painel da operação corrente e relatórios operacionais por período de criação.")
+
+Rel(operador, sistema_gestao_entregas, "Autentica-se e usa cadastro, edição, atribuição, cancelamento, listagem com filtros, painel de quantidades por situação e relatórios por período de criação com filtros opcionais por situação e entregador", "Não especificada")
+Rel(entregador, sistema_gestao_entregas, "Autentica-se, consulta as entregas atribuídas a si e registra início e conclusão do transporte", "Não especificada")
+
+@enduml
+
+@startuml containers
+!include <C4/C4_Container>
+LAYOUT_LEFT_RIGHT()
+
+' Premissa: linguagem, framework, produto de banco e protocolos não foram prescritos; os campos de tecnologia ficam como "Não especificada".
+' Premissa: apresentação (páginas renderizadas no servidor), autenticação interna e regras de negócio residem no mesmo container, sem frontend independente ou aplicativo móvel.
+' Premissa: usuários e entregas ficam no mesmo banco relacional sob responsabilidade da aplicação; não há serviços separados nem integrações externas.
+' Premissa: não há requisito de interface de administração de usuários; os registros de usuários são mantidos no banco e consultados pela aplicação para autenticação e atribuição.
+' Premissa: os relatórios operacionais são atendidos pela própria aplicação, com consultas de leitura sobre a data de criação já mantida; não há banco analítico, armazenamento adicional nem processamento separado.
+
+Person(operador, "Operador", "Cadastra e acompanha todas as entregas, atribui ou substitui responsáveis, cancela entregas, controla a operação pelo painel e pela listagem e consulta relatórios por período de criação das entregas.")
+Person(entregador, "Entregador", "Consulta somente as entregas que lhe estão atribuídas e registra o início e a conclusão do transporte.")
+
+System_Boundary(sistema_gestao_entregas, "Sistema de Gestão de Entregas") {
+  Container(aplicacao_gestao_entregas, "Aplicação de Gestão de Entregas", "Não especificada", "Aplicação web com páginas renderizadas no servidor; reúne autenticação interna, controle de acesso por papel, telas do operador e do entregador, todas as regras de negócio das entregas e a consulta de relatórios operacionais por período de criação.")
+  ContainerDb(banco_relacional, "Banco de Dados de Entregas e Usuários", "Não especificada", "Mantém usuários (identificador, nome, login, papel, ativo) e entregas (identificador, código único, descrição, destinatário, endereços de origem e destino, responsável, situação, datas de criação, atualização e conclusão); os registros permanecem disponíveis para consulta, sem exclusão de entregas.")
+}
+
+Rel(operador, aplicacao_gestao_entregas, "Acessa pelo navegador as páginas de cadastro, edição, atribuição, cancelamento, listagem filtrada, painel e relatórios por período de criação com filtros opcionais por situação e entregador", "Não especificada")
+Rel(entregador, aplicacao_gestao_entregas, "Acessa pelo navegador as páginas de entregas atribuídas e de registro de início e conclusão", "Não especificada")
+Rel(aplicacao_gestao_entregas, banco_relacional, "Lê e grava usuários e entregas, garante unicidade do código, aplica filtros por situação e entregador, obtém as quantidades por situação e consulta somente leitura as entregas criadas em um período para os relatórios", "Não especificada")
+
+@enduml
+
+@startuml componentes
+!include <C4/C4_Component>
+LAYOUT_LEFT_RIGHT()
+
+' Premissa: a decomposição em componentes é lógica e ocorre dentro do mesmo container executável; as chamadas entre componentes não possuem tecnologia prescrita.
+' Premissa: a forma de verificação da credencial não foi detalhada; a autenticação interna usa login, papel e indicação de ativo mantidos no banco.
+' Premissa: o controle de situação é o ponto único de validação das transições e dos bloqueios; gestão, atribuição e telas do entregador o consultam antes de gravar.
+' Premissa: consultas do entregador são sempre restritas ao usuário autenticado, e o painel apresenta apenas contagens da operação corrente.
+' Evolução: foi acrescentado o componente de relatórios operacionais, apenas de leitura, reaproveitando o repositório de entregas e as páginas do operador; nenhuma regra de negócio, transição de situação ou componente existente foi alterado.
+' Premissa: o acesso aos relatórios é restrito ao papel de operador pelo controle de acesso já existente; não há exportação de arquivos, agendamento ou persistência de relatórios.
+
+Person(operador, "Operador", "Cadastra e acompanha todas as entregas, atribui ou substitui responsáveis, cancela entregas, controla a operação pelo painel e pela listagem e consulta relatórios por período de criação das entregas.")
+Person(entregador, "Entregador", "Consulta somente as entregas que lhe estão atribuídas e registra o início e a conclusão do transporte.")
+
+Container_Boundary(aplicacao_gestao_entregas, "Aplicação de Gestão de Entregas") {
+  Component(autenticacao_acesso, "Autenticação e Controle de Acesso", "Não especificada", "Autentica operador e entregador pelo mecanismo interno, mantém a sessão e restringe cada operação ao papel e ao usuário autenticado.")
+  Component(paginas_operador, "Páginas do Operador", "Não especificada", "Renderiza no servidor formulário de cadastro, edição, atribuição, cancelamento, listagem com filtros por situação e entregador, o painel de quantidades e a tela de relatórios com período de criação, filtros opcionais, entregas resultantes e quantidades por situação.")
+  Component(paginas_entregador, "Páginas do Entregador", "Não especificada", "Renderiza no servidor a lista das entregas atribuídas ao entregador autenticado e as ações de início e conclusão do transporte.")
+  Component(gestao_entregas, "Gestão de Entregas", "Não especificada", "Cadastra e edita dados operacionais da entrega, exige código único, aciona o cancelamento e bloqueia edição e exclusão em situações terminais e alteração de endereços após o início do transporte.")
+  Component(atribuicao_entregas, "Atribuição de Responsável", "Não especificada", "Atribui ou substitui um entregador ativo enquanto a entrega está PENDENTE ou ATRIBUIDA, garantindo no máximo um responsável por vez e nenhuma mudança após o início do transporte.")
+  Component(controle_situacao, "Controle de Situação", "Não especificada", "Valida as transições PENDENTE para ATRIBUIDA, ATRIBUIDA para EM_TRANSITO, EM_TRANSITO para ENTREGUE e o cancelamento pelo operador; impede reabertura de ENTREGUE e CANCELADA, permite início e conclusão apenas ao responsável e define as datas de atualização e conclusão.")
+  Component(consultas_painel, "Consultas e Painel", "Não especificada", "Monta a listagem com filtros por situação e entregador, restringe a consulta do entregador às suas entregas e calcula as quantidades atuais por situação para o painel.")
+  Component(relatorios_operacionais, "Relatórios Operacionais", "Não especificada", "Atende à consulta do operador por período de criação das entregas, com filtros opcionais por situação e entregador, reunindo as entregas correspondentes e as quantidades por situação desse resultado; opera somente em leitura, sem alterar dados da operação.")
+  Component(usuarios_papeis, "Usuários e Papéis", "Não especificada", "Disponibiliza identificador, nome, login, papel e indicação de ativo para autenticação, controle de acesso e verificação de entregadores atribuíveis.")
+  Component(repositorio_entregas, "Repositório de Entregas", "Não especificada", "Traduz as operações de negócio em leitura e gravação de entregas, incluindo verificação de código único, filtros, restrição por responsável, contagem por situação e consultas somente de leitura por intervalo de data de criação com filtros opcionais.")
+  Component(repositorio_usuarios, "Repositório de Usuários", "Não especificada", "Realiza a leitura dos registros de usuários, seus papéis e sua indicação de ativo no banco relacional.")
+}
+
+ContainerDb(banco_relacional, "Banco de Dados de Entregas e Usuários", "Não especificada", "Mantém usuários (identificador, nome, login, papel, ativo) e entregas (identificador, código único, descrição, destinatário, endereços de origem e destino, responsável, situação, datas de criação, atualização e conclusão); os registros permanecem disponíveis para consulta, sem exclusão de entregas.")
+
+Rel(operador, autenticacao_acesso, "Autentica-se pelo mecanismo interno para iniciar sessão como operador", "Não especificada")
+Rel(entregador, autenticacao_acesso, "Autentica-se pelo mecanismo interno para iniciar sessão como entregador", "Não especificada")
+Rel(operador, paginas_operador, "Navega pelas telas de cadastro, edição, atribuição, cancelamento, listagem, painel e relatórios", "Não especificada")
+Rel(entregador, paginas_entregador, "Navega pelas telas das entregas atribuídas e aciona início e conclusão", "Não especificada")
+
+Rel(paginas_operador, autenticacao_acesso, "Exige sessão válida e papel de operador para exibir e processar as telas, inclusive a de relatórios", "Não especificada")
+Rel(paginas_entregador, autenticacao_acesso, "Exige sessão válida e papel de entregador, obtendo o usuário autenticado", "Não especificada")
+Rel(autenticacao_acesso, usuarios_papeis, "Verifica login, papel e indicação de ativo do usuário", "Não especificada")
+
+Rel(paginas_operador, gestao_entregas, "Envia cadastro, edição dos dados operacionais e pedido de cancelamento", "Não especificada")
+Rel(paginas_operador, atribuicao_entregas, "Envia a atribuição ou substituição do entregador responsável", "Não especificada")
+Rel(paginas_operador, consultas_painel, "Solicita listagem filtrada por situação e entregador e as quantidades do painel", "Não especificada")
+Rel(paginas_operador, relatorios_operacionais, "Informa o período de criação e os filtros opcionais por situação e entregador e recebe as entregas correspondentes com as quantidades por situação", "Não especificada")
+Rel(paginas_entregador, consultas_painel, "Solicita somente as entregas atribuídas ao entregador autenticado", "Não especificada")
+Rel(paginas_entregador, controle_situacao, "Solicita início e conclusão do transporte em nome do responsável", "Não especificada")
+
+Rel(gestao_entregas, controle_situacao, "Define a situação inicial PENDENTE e valida cancelamento e bloqueios de edição conforme a situação atual", "Não especificada")
+Rel(gestao_entregas, repositorio_entregas, "Grava e lê entregas e verifica a unicidade do código", "Não especificada")
+Rel(atribuicao_entregas, usuarios_papeis, "Confirma que o responsável indicado é um entregador ativo", "Não especificada")
+Rel(atribuicao_entregas, controle_situacao, "Valida que a entrega está PENDENTE ou ATRIBUIDA e aplica a passagem para ATRIBUIDA", "Não especificada")
+Rel(atribuicao_entregas, repositorio_entregas, "Registra o responsável único e a data de atualização da entrega", "Não especificada")
+Rel(controle_situacao, repositorio_entregas, "Consulta a situação e o responsável atuais e grava a nova situação com as datas de atualização e conclusão", "Não especificada")
+Rel(consultas_painel, repositorio_entregas, "Obtém entregas filtradas, entregas do responsável e contagens por situação", "Não especificada")
+Rel(relatorios_operacionais, repositorio_entregas, "Consulta em leitura as entregas criadas no período, com filtros opcionais por situação e entregador, e as quantidades por situação do resultado", "Não especificada")
+Rel(usuarios_papeis, repositorio_usuarios, "Obtém os registros de usuários com papel e indicação de ativo", "Não especificada")
+
+Rel(repositorio_entregas, banco_relacional, "Lê e grava registros de entregas, executa filtros e contagens por situação e seleciona entregas pelo intervalo de data de criação", "Não especificada")
+Rel(repositorio_usuarios, banco_relacional, "Lê registros de usuários", "Não especificada")
+
+@enduml

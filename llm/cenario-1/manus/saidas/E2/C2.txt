@@ -1,0 +1,23 @@
+@startuml containers
+!include <C4/C4_Container>
+LAYOUT_LEFT_RIGHT()
+
+Person(coordenador, "Coordenador", "Cadastra, atribui e acompanha ordens de serviço.")
+Person(tecnico, "Técnico", "Consulta ordens atribuídas, registra atendimento e compartilha posição durante uso da interface.")
+System_Ext(provedor_geografico, "Provedor Geográfico", "Fornece mapas e consulta geográfica de endereços cadastrados.")
+
+System_Boundary(sistema_ordens, "Sistema de Gestão de Ordens de Serviço em Campo") {
+    Container(aplicacao_gestao, "Aplicação de Gestão de Ordens", "Não especificada", "Apresenta páginas web, autentica usuários, aplica regras das ordens e fornece relatórios operacionais.")
+    Container(acompanhamento, "Serviço de Acompanhamento", "Não especificada", "Obtém posições do dispositivo, registra históricos e fornece localização e mapas por ordem.")
+    ContainerDb(banco_ordens, "Banco de Dados Relacional", "Não especificada", "Armazena usuários, ordens de serviço e registros de acompanhamento para consulta.")
+}
+
+Rel(coordenador, aplicacao_gestao, "Gerencia ordens e consulta relatórios", "Não especificada")
+Rel(coordenador, acompanhamento, "Consulta posições e históricos", "Não especificada")
+Rel(tecnico, aplicacao_gestao, "Consulta ordens e registra atendimentos", "Não especificada")
+Rel(tecnico, acompanhamento, "Compartilha posição durante atendimento", "Não especificada")
+Rel(aplicacao_gestao, banco_ordens, "Consulta e persiste dados", "Não especificada")
+Rel(aplicacao_gestao, acompanhamento, "Solicita acompanhamento por ordem", "Não especificada")
+Rel(acompanhamento, banco_ordens, "Registra e consulta posições", "Não especificada")
+Rel(acompanhamento, provedor_geografico, "Consulta endereços e mapas", "Não especificada")
+@enduml

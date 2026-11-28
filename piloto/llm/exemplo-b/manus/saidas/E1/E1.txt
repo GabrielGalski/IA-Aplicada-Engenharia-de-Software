@@ -1,0 +1,70 @@
+@startuml contexto
+!include <C4/C4_Context>
+LAYOUT_LEFT_RIGHT()
+
+Person(operador, "Operador", "Registra movimentações e contagens físicas; consulta saldo, extrato e divergências de estoque.")
+Person(supervisor, "Supervisor", "Mantém materiais, depósitos e saldos mínimos; consulta necessidades de reposição.")
+System(sistema_estoque, "Sistema de Gestão de Estoque Industrial", "Aplicação web monolítica para registrar movimentações e contagens físicas, consultar divergências e manter o saldo oficial dos materiais por depósito.")
+
+Rel(operador, sistema_estoque, "Registra entradas, saídas e contagens físicas; consulta saldo, extrato e divergências", "Não especificada")
+Rel(supervisor, sistema_estoque, "Mantém cadastros e saldos mínimos; consulta painel de reposição", "Não especificada")
+@enduml
+
+@startuml containers
+!include <C4/C4_Container>
+LAYOUT_LEFT_RIGHT()
+
+Person(operador, "Operador", "Registra movimentações e contagens físicas; consulta saldo, extrato e divergências de estoque.")
+Person(supervisor, "Supervisor", "Mantém materiais, depósitos e saldos mínimos; consulta necessidades de reposição.")
+
+System_Boundary(sistema_estoque, "Sistema de Gestão de Estoque Industrial") {
+    Container(app_estoque, "Aplicação de Gestão de Estoque", "Não especificada", "Aplicação web monolítica que reúne a interface, o controle de acesso e as regras para movimentações, contagens físicas, cadastros, consultas e reposição. Comparações de contagem registram divergências sem alterar o saldo oficial.")
+    ContainerDb(banco_estoque, "Banco de Dados de Estoque", "Não especificada", "Armazena materiais, depósitos, movimentações, saldos oficiais, saldos mínimos e registros de contagem física com suas divergências.")
+}
+
+Rel(operador, app_estoque, "Registra entradas, saídas e contagens físicas; consulta saldo, extrato e divergências", "Não especificada")
+Rel(supervisor, app_estoque, "Mantém cadastros e saldos mínimos; consulta painel de reposição", "Não especificada")
+Rel(app_estoque, banco_estoque, "Consulta e persiste cadastros, movimentações, saldos oficiais, mínimos e registros de contagem", "Não especificada")
+@enduml
+
+@startuml componentes
+!include <C4/C4_Component>
+LAYOUT_LEFT_RIGHT()
+
+Person(operador, "Operador", "Registra movimentações e contagens físicas; consulta saldo, extrato e divergências de estoque.")
+Person(supervisor, "Supervisor", "Mantém materiais, depósitos e saldos mínimos; consulta necessidades de reposição.")
+
+Container_Boundary(app_estoque, "Aplicação de Gestão de Estoque") {
+    Component(interface_web, "Interface Web", "Não especificada", "Apresenta as funções de operação, consulta, manutenção de cadastros, contagem física e reposição.")
+    Component(controle_acesso, "Controle de Acesso", "Não especificada", "Identifica o usuário e aplica permissões conforme seu papel.")
+    Component(gestao_cadastros, "Gestão de Cadastros", "Não especificada", "Mantém materiais, depósitos e saldo mínimo por material e depósito.")
+    Component(registro_movimentacoes, "Registro de Movimentações", "Não especificada", "Registra entradas e saídas com material, depósito, quantidade, origem, responsável e horário.")
+    Component(gestao_saldos, "Gestão de Saldos", "Não especificada", "Aplica entradas e saídas ao saldo oficial por material e depósito.")
+    Component(consulta_estoque, "Consulta de Estoque", "Não especificada", "Consulta o saldo oficial e gera extratos por material, depósito e período.")
+    Component(painel_reposicao, "Painel de Reposição", "Não especificada", "Identifica saldos abaixo do mínimo e calcula a quantidade faltante para atingi-lo.")
+    Component(contagem_fisica, "Gestão de Contagens Físicas", "Não especificada", "Compara a quantidade física informada com o saldo oficial de referência, registra a divergência para consulta posterior e não altera o saldo oficial.")
+    Component(persistencia_estoque, "Persistência de Estoque", "Não especificada", "Acessa e persiste os dados de estoque no banco relacional.")
+}
+
+ContainerDb(banco_estoque, "Banco de Dados de Estoque", "Não especificada", "Armazena materiais, depósitos, movimentações, saldos oficiais, saldos mínimos e registros de contagem física com suas divergências.")
+
+Rel(operador, interface_web, "Registra movimentações e contagens físicas; consulta saldo, extrato e divergências", "Não especificada")
+Rel(supervisor, interface_web, "Mantém cadastros e consulta reposição", "Não especificada")
+Rel(interface_web, controle_acesso, "Solicita identificação e autorização por papel", "Não especificada")
+Rel(interface_web, gestao_cadastros, "Encaminha operações de manutenção de cadastros", "Não especificada")
+Rel(interface_web, registro_movimentacoes, "Encaminha lançamentos de entrada e saída", "Não especificada")
+Rel(interface_web, consulta_estoque, "Solicita saldo oficial e extrato", "Não especificada")
+Rel(interface_web, painel_reposicao, "Solicita itens abaixo do mínimo e quantidades faltantes", "Não especificada")
+Rel(interface_web, contagem_fisica, "Encaminha quantidades contadas e solicita consulta de divergências", "Não especificada")
+Rel(registro_movimentacoes, gestao_saldos, "Solicita aplicação da entrada ou saída ao saldo oficial", "Não especificada")
+Rel(gestao_cadastros, persistencia_estoque, "Consulta e persiste materiais, depósitos e saldos mínimos", "Não especificada")
+Rel(registro_movimentacoes, persistencia_estoque, "Persiste movimentações com origem, responsável e horário", "Não especificada")
+Rel(gestao_saldos, persistencia_estoque, "Consulta e atualiza saldos oficiais", "Não especificada")
+Rel(consulta_estoque, persistencia_estoque, "Consulta saldos oficiais e movimentações por filtros", "Não especificada")
+Rel(painel_reposicao, persistencia_estoque, "Consulta saldos oficiais e mínimos por material e depósito", "Não especificada")
+Rel(contagem_fisica, persistencia_estoque, "Consulta o saldo oficial de referência e registra ou consulta contagens e divergências sem alterar o saldo oficial", "Não especificada")
+Rel(persistencia_estoque, banco_estoque, "Consulta e persiste dados de estoque", "Não especificada")
+
+' Premissa: a origem e o ciclo de vida das credenciais e dos papéis não foram especificados; não se modela um provedor externo de identidade.
+' Premissa: para manter o saldo oficial consistente com as movimentações, o registro da movimentação e a atualização do saldo são persistidos atomicamente.
+@enduml

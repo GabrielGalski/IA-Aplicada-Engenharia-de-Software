@@ -1,0 +1,15 @@
+@startuml contexto
+!include <C4/C4_Context>
+LAYOUT_LEFT_RIGHT()
+
+Person(coord, "Coordenador", "Cadastra, atribui, acompanha ordens e consulta relatórios e mapa")
+Person(tec, "Técnico", "Consulta ordens atribuídas, registra atendimento e posições")
+
+System(sgos, "Sistema de Gestão de Ordens de Serviço em Campo", "Organiza chamados técnicos, atribuições, andamento, relatórios e acompanhamento em mapa")
+System_Ext(geo, "Provedor Geográfico Externo", "Fornece mapas e consulta geográfica de endereços")
+
+Rel(coord, sgos, "Autentica-se, gerencia ordens e acompanha técnico no mapa", "HTTPS")
+Rel(tec, sgos, "Autentica-se, atualiza ordens e envia posições pela interface", "HTTPS")
+Rel(sgos, geo, "Obtém mapas e consulta geográfica do endereço", "HTTPS")
+
+@enduml

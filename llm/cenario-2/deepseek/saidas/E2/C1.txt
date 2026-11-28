@@ -1,0 +1,13 @@
+@startuml contexto
+!include <C4/C4_Context>
+LAYOUT_LEFT_RIGHT()
+
+Person(operador, "Operador de Armazém", "Registra movimentações, envia lotes de conferência e consulta saldos e resultados.")
+Person(supervisor, "Supervisor", "Mantém cadastros, define saldos mínimos e consulta painel de reposição.")
+
+System(sgcd, "Sistema de Gestão de Centro de Distribuição", "Registra movimentações, processa lotes de conferência, mantém saldo oficial e apoia reposição.")
+
+Rel(operador, sgcd, "Registra movimentações, envia lotes e consulta resultados", "HTTPS")
+Rel(supervisor, sgcd, "Mantém cadastros e consulta painel de reposição", "HTTPS")
+
+@enduml

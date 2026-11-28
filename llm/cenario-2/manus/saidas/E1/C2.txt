@@ -1,0 +1,16 @@
+@startuml containers
+!include <C4/C4_Container>
+LAYOUT_LEFT_RIGHT()
+
+Person(operador, "Operador de armazém", "Registra movimentações e conferências físicas e consulta extratos, saldos oficiais e divergências.")
+Person(supervisor, "Supervisor", "Mantém cadastros e saldos mínimos e consulta necessidades de reposição.")
+
+System_Boundary(sistema_cd, "Sistema de Gestão de Centro de Distribuição") {
+    Container(app_gestao, "Aplicação de gestão do centro de distribuição", "Não especificada", "Aplicação web monolítica reúne interface e regras operacionais, incluindo conferências físicas sem alterar saldos oficiais.")
+    ContainerDb(banco_relacional, "Banco de dados relacional", "Não especificada", "Armazena movimentações, saldos oficiais, cadastros, saldos mínimos e divergências de conferências.")
+}
+
+Rel(operador, app_gestao, "Registra operações e conferências", "Não especificada")
+Rel(supervisor, app_gestao, "Mantém cadastros e consulta reposição", "Não especificada")
+Rel(app_gestao, banco_relacional, "Consulta e persiste dados operacionais", "Não especificada")
+@enduml

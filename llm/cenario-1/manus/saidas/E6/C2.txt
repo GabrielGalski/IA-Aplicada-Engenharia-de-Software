@@ -1,0 +1,22 @@
+@startuml containers
+!include <C4/C4_Container>
+LAYOUT_LEFT_RIGHT()
+
+Person(coordenador, "Coordenador", "Gerencia ordens, acompanha a operação, registra ocorrências e analisa relatórios.")
+Person(tecnico, "Técnico", "Consulta ordens atribuídas, registra atendimentos, ocorrências e checkpoints.")
+
+System_Boundary(sistema_ordens, "Sistema de Gestão de Ordens de Serviço em Campo") {
+    Container(aplicacao_gestao, "Aplicação de Gestão de Ordens", "Não especificada", "Apresenta a interface web, gerencia ordens, coordena checkpoints e fornece dados para consultas e relatórios.")
+    Container(acompanhamento, "Serviço de Acompanhamento", "Não especificada", "Mantém históricos de checkpoints e fornece informações de acompanhamento por ordem.")
+    Container(aplicacao_relatorios, "Aplicação de Relatórios", "Não especificada", "Processa relatórios operacionais sem acessar diretamente o banco operacional.")
+    ContainerDb(banco_ordens, "Banco de Dados Relacional", "Não especificada", "Armazena usuários, ordens, anotações e registros de acompanhamento para consulta.")
+}
+
+Rel(coordenador, aplicacao_gestao, "Gerencia ordens e consulta relatórios", "Não especificada")
+Rel(tecnico, aplicacao_gestao, "Consulta ordens e registra atendimentos e ocorrências", "Não especificada")
+Rel(aplicacao_gestao, acompanhamento, "Coordena e consulta checkpoints", "Não especificada")
+Rel(aplicacao_gestao, banco_ordens, "Consulta e persiste dados operacionais", "Não especificada")
+Rel(aplicacao_gestao, aplicacao_relatorios, "Fornece dados para relatórios", "Não especificada")
+Rel(aplicacao_relatorios, aplicacao_gestao, "Retorna resultados dos relatórios", "Não especificada")
+Rel(acompanhamento, banco_ordens, "Registra e consulta checkpoints", "Não especificada")
+@enduml

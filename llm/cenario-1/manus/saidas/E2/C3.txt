@@ -1,0 +1,38 @@
+@startuml componentes
+!include <C4/C4_Component>
+LAYOUT_LEFT_RIGHT()
+
+Person(coordenador, "Coordenador", "Cadastra, atribui e acompanha ordens de serviço.")
+Person(tecnico, "Técnico", "Consulta ordens atribuídas, registra atendimento e compartilha posição durante uso da interface.")
+
+Container(acompanhamento, "Serviço de Acompanhamento", "Não especificada", "Obtém posições do dispositivo, registra históricos e fornece localização e mapas por ordem.")
+ContainerDb(banco_ordens, "Banco de Dados Relacional", "Não especificada", "Armazena usuários, ordens de serviço e registros de acompanhamento para consulta.")
+System_Ext(provedor_geografico, "Provedor Geográfico", "Fornece mapas e consulta geográfica de endereços cadastrados.")
+
+Container_Boundary(aplicacao_gestao, "Aplicação de Gestão de Ordens") {
+    Component(interface_web, "Interface Web Renderizada", "Não especificada", "Renderiza páginas para coordenadores e técnicos no navegador.")
+    Component(autenticacao, "Autenticação e Autorização", "Não especificada", "Autentica usuários e aplica permissões conforme papel e identidade.")
+    Component(gestao_ordens, "Gestão de Ordens", "Não especificada", "Aplica regras de cadastro, atribuição, edição, início, conclusão e cancelamento.")
+    Component(consultas_operacionais, "Consultas Operacionais", "Não especificada", "Fornece listagens filtradas e quantidades atuais de ordens por situação.")
+    Component(relatorios_operacionais, "Relatórios Operacionais", "Não especificada", "Consulta ordens por período de abertura, situação e técnico, sem alterar dados operacionais.")
+    Component(integracao_acompanhamento, "Integração com Acompanhamento", "Não especificada", "Solicita posições e históricos associados às ordens e apresenta informações de localização.")
+    Component(acesso_dados, "Acesso a Dados", "Não especificada", "Lê e grava usuários e ordens no banco relacional.")
+}
+
+Rel(coordenador, interface_web, "Gerencia ordens e consulta relatórios", "Não especificada")
+Rel(tecnico, interface_web, "Consulta ordens e registra atendimentos", "Não especificada")
+Rel(tecnico, acompanhamento, "Compartilha posição durante atendimento", "Não especificada")
+Rel(interface_web, autenticacao, "Valida sessão e permissões", "Não especificada")
+Rel(interface_web, gestao_ordens, "Executa operações de ordens", "Não especificada")
+Rel(interface_web, consultas_operacionais, "Solicita listagens e resumo", "Não especificada")
+Rel(interface_web, relatorios_operacionais, "Solicita relatórios por período", "Não especificada")
+Rel(interface_web, integracao_acompanhamento, "Solicita posição e histórico", "Não especificada")
+Rel(gestao_ordens, acesso_dados, "Lê e atualiza ordens", "Não especificada")
+Rel(consultas_operacionais, acesso_dados, "Consulta ordens", "Não especificada")
+Rel(relatorios_operacionais, acesso_dados, "Consulta dados sem alterações", "Não especificada")
+Rel(autenticacao, acesso_dados, "Consulta usuários", "Não especificada")
+Rel(acesso_dados, banco_ordens, "Lê e persiste dados", "Não especificada")
+Rel(integracao_acompanhamento, acompanhamento, "Consulta posições e históricos", "Não especificada")
+Rel(acompanhamento, banco_ordens, "Registra e consulta posições", "Não especificada")
+Rel(acompanhamento, provedor_geografico, "Consulta endereços e mapas", "Não especificada")
+@enduml

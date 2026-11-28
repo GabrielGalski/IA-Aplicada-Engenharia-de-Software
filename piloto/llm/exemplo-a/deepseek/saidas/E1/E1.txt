@@ -1,0 +1,151 @@
+@startuml contexto
+!include <C4/C4_Context>
+LAYOUT_LEFT_RIGHT()
+
+title Sistema de Gestão de Entregas - Visão de Contexto
+
+' Premissa: a autenticação é interna à aplicação de gestão de entregas,
+' portanto não há sistema externo de identidade representado neste contexto.
+' Premissa: os relatórios operacionais são consultados pela mesma interface web
+' já utilizada pelo operador, sem sistema externo de relatórios.
+
+Person(operador, "Operador", "Cadastra e acompanha entregas, atribui responsáveis, controla a operação, consulta o painel e consulta relatórios operacionais por período.")
+
+Person(entregador, "Entregador", "Consulta somente as entregas atribuídas a ele e registra início e conclusão do transporte.")
+
+System(gestao_entregas, "Sistema de Gestão de Entregas", "Sistema web com páginas renderizadas no servidor, autenticação interna, regras de negócio, persistência de usuários e entregas e consultas de relatórios operacionais.")
+
+Rel(operador, gestao_entregas, "Autentica-se, gerencia entregas, responsáveis, painel, consultas e relatórios operacionais por período", "HTTPS/Navegador")
+
+Rel(entregador, gestao_entregas, "Autentica-se, consulta suas entregas e registra início e conclusão do transporte", "HTTPS/Navegador")
+
+@enduml
+
+@startuml containers
+!include <C4/C4_Container>
+LAYOUT_LEFT_RIGHT()
+
+title Sistema de Gestão de Entregas - Visão de Contêineres
+
+' Premissa: o navegador do usuário é considerado apenas como canal de acesso,
+' não como contêiner interno da solução.
+' Premissa: os relatórios operacionais são produzidos pela própria aplicação web,
+' sem contêiner separado de relatórios ou integração externa.
+
+Person(operador, "Operador", "Cadastra e acompanha entregas, atribui responsáveis, controla a operação, consulta o painel e consulta relatórios operacionais por período.")
+
+Person(entregador, "Entregador", "Consulta somente as entregas atribuídas a ele e registra início e conclusão do transporte.")
+
+System_Boundary(sistema_gestao, "Sistema de Gestão de Entregas") {
+    Container(app_web, "Aplicação Web de Gestão de Entregas", "Não especificada", "Renderiza páginas no servidor, autentica usuários e executa as regras de negócio de entregas, atribuições, situações, painel, consultas e relatórios operacionais por período.")
+    ContainerDb(banco_relacional, "Banco de Dados Relacional", "Não especificada", "Mantém usuários, entregas, atribuições, situações, datas de criação e atualização e datas de conclusão sob responsabilidade da aplicação.")
+}
+
+Rel(operador, app_web, "Acessa a interface web para autenticar-se, gerenciar entregas, atribuir responsáveis, consultar painel, listagens e relatórios operacionais", "Navegador/HTTPS")
+
+Rel(entregador, app_web, "Acessa a interface web para autenticar-se, consultar entregas atribuídas e registrar início e conclusão", "Navegador/HTTPS")
+
+Rel(app_web, banco_relacional, "Lê e grava dados de usuários, entregas, atribuições, situações e datas, incluindo consultas por período para relatórios", "Não especificada")
+
+@enduml
+
+@startuml componentes
+!include <C4/C4_Component>
+LAYOUT_LEFT_RIGHT()
+
+title Sistema de Gestão de Entregas - Visão de Componentes da Aplicação Principal
+
+' Premissa: a aplicação principal é uma aplicação web com páginas renderizadas no servidor,
+' com autenticação interna e regras de negócio de entregas na mesma aplicação.
+' Premissa: a interface web é organizada em componentes de apresentação por área funcional,
+' todos servidos pela mesma aplicação.
+' Premissa: os relatórios operacionais são somente leitura e fazem parte da interface
+' já utilizada pelo operador, apoiados por componente próprio de relatórios.
+
+Person(operador, "Operador", "Cadastra e acompanha entregas, atribui responsáveis, controla a operação, consulta o painel e consulta relatórios operacionais por período.")
+
+Person(entregador, "Entregador", "Consulta somente as entregas atribuídas a ele e registra início e conclusão do transporte.")
+
+Container_Boundary(app_web, "Aplicação Web de Gestão de Entregas") {
+    Component(interface_autenticacao, "Interface de Autenticação", "Não especificada", "Apresenta login e trata a entrada de credenciais dos usuários no navegador.")
+
+    Component(interface_operador, "Interface do Operador", "Não especificada", "Apresenta cadastro, edição, atribuição, cancelamento, listagem com filtros, painel de quantidades por situação e relatórios operacionais por período.")
+
+    Component(interface_entregador, "Interface do Entregador", "Não especificada", "Apresenta apenas as entregas atribuídas ao entregador autenticado e ações de início e conclusão do transporte.")
+
+    Component(servico_autenticacao, "Serviço de Autenticação", "Não especificada", "Valida credenciais, verifica usuário ativo, identifica papel e mantém a sessão interna.")
+
+    Component(servico_usuarios, "Serviço de Usuários", "Não especificada", "Mantém e consulta dados de usuários: identificador, nome, login, papel e indicação de ativo.")
+
+    Component(servico_entregas, "Serviço de Entregas", "Não especificada", "Executa cadastro, consulta, edição, atribuição e cancelamento de entregas, aplicando unicidade de código e restrições por situação.")
+
+    Component(servico_atribuicao, "Serviço de Atribuição de Responsável", "Não especificada", "Atribui ou substitui entregador ativo em entregas PENDENTE ou ATRIBUIDA, respeitando no máximo um responsável por entrega.")
+
+    Component(servico_transporte, "Serviço de Transporte", "Não especificada", "Permite ao entregador responsável iniciar transporte de ATRIBUIDA para EM_TRANSITO e concluir de EM_TRANSITO para ENTREGUE, registrando data e hora da conclusão.")
+
+    Component(servico_painel, "Serviço de Painel Operacional", "Não especificada", "Calcula as quantidades atuais de entregas por situação para o painel do operador.")
+
+    Component(servico_consultas, "Serviço de Consultas e Filtros", "Não especificada", "Consulta listagem de entregas e filtra por situação e entregador para as consultas do dia a dia.")
+
+    Component(servico_relatorios, "Serviço de Relatórios Operacionais", "Não especificada", "Consulta, sem alterar dados, entregas por período de criação com filtros opcionais por situação e entregador, produzindo as entregas correspondentes e as quantidades por situação.")
+
+    Component(repositorio_dados, "Repositório de Persistência", "Não especificada", "Abstrai o acesso ao banco relacional para leitura e gravação de usuários, entregas, atribuições, situações e datas.")
+}
+
+ContainerDb(banco_relacional, "Banco de Dados Relacional", "Não especificada", "Mantém usuários, entregas, atribuições, situações, datas de criação e atualização e datas de conclusão sob responsabilidade da aplicação.")
+
+Rel(operador, interface_autenticacao, "Informa credenciais para autenticar-se", "Navegador/HTTPS")
+
+Rel(entregador, interface_autenticacao, "Informa credenciais para autenticar-se", "Navegador/HTTPS")
+
+Rel(operador, interface_operador, "Utiliza as funcionalidades de gestão, atribuição, cancelamento, consultas, painel e relatórios operacionais", "Navegador/HTTPS")
+
+Rel(entregador, interface_entregador, "Consulta entregas atribuídas e aciona início e conclusão do transporte", "Navegador/HTTPS")
+
+Rel(interface_autenticacao, servico_autenticacao, "Submete credenciais e solicita validação de sessão", "Não especificada")
+
+Rel(interface_operador, servico_entregas, "Solicita cadastro, edição e consulta de entregas", "Não especificada")
+
+Rel(interface_operador, servico_atribuicao, "Solicita atribuição ou substituição de entregador responsável", "Não especificada")
+
+Rel(interface_operador, servico_painel, "Solicita quantidades atuais por situação", "Não especificada")
+
+Rel(interface_operador, servico_consultas, "Solicita listagem e filtros por situação e entregador", "Não especificada")
+
+Rel(interface_operador, servico_relatorios, "Solicita relatórios por período de criação com filtros opcionais por situação e entregador", "Não especificada")
+
+Rel(interface_entregador, servico_transporte, "Solicita início e conclusão do transporte das entregas atribuídas", "Não especificada")
+
+Rel(interface_entregador, servico_consultas, "Solicita a listagem das próprias entregas atribuídas", "Não especificada")
+
+Rel(servico_autenticacao, servico_usuarios, "Consulta dados do usuário para validar ativo, papel e login", "Não especificada")
+
+Rel(servico_entregas, servico_atribuicao, "Delega a atribuição e substituição de responsável", "Não especificada")
+
+Rel(servico_entregas, servico_transporte, "Delega as transições de situação realizadas pelo entregador responsável", "Não especificada")
+
+Rel(servico_entregas, servico_consultas, "Fornece dados para listagem e filtros de entregas", "Não especificada")
+
+Rel(servico_entregas, servico_painel, "Fornece dados de situação para o cálculo das quantidades", "Não especificada")
+
+Rel(servico_relatorios, servico_consultas, "Reutiliza a consulta de entregas e filtros por situação e entregador", "Não especificada")
+
+Rel(servico_relatorios, servico_painel, "Reutiliza o cálculo de quantidades por situação", "Não especificada")
+
+Rel(servico_usuarios, repositorio_dados, "Lê e grava dados de usuários", "Não especificada")
+
+Rel(servico_entregas, repositorio_dados, "Lê e grava dados de entregas, atribuições, situações e datas", "Não especificada")
+
+Rel(servico_atribuicao, repositorio_dados, "Lê e grava atribuições de responsável nas entregas", "Não especificada")
+
+Rel(servico_transporte, repositorio_dados, "Lê e grava situações, datas de início e conclusão", "Não especificada")
+
+Rel(servico_painel, repositorio_dados, "Consulta contagens de entregas por situação", "Não especificada")
+
+Rel(servico_consultas, repositorio_dados, "Consulta entregas e usuários para listagem e filtros", "Não especificada")
+
+Rel(servico_relatorios, repositorio_dados, "Consulta, sem alterar dados, entregas por período de criação com filtros opcionais por situação e entregador", "Não especificada")
+
+Rel(repositorio_dados, banco_relacional, "Executa leitura e gravação dos dados mantidos", "Não especificada")
+
+@enduml

@@ -1,0 +1,36 @@
+@startuml componentes
+!include <C4/C4_Component>
+LAYOUT_LEFT_RIGHT()
+
+Person(coord, "Coordenador", "Cadastra, atribui, acompanha ordens e monitora painel diário")
+Person(tec, "Técnico", "Consulta ordens atribuídas, registra atendimento e posições")
+
+Container(tracking, "Serviço de Acompanhamento", "Não especificada", "Recebe posições do técnico e mantém histórico de acompanhamento por ordem")
+ContainerDb(db, "Banco de Dados Relacional", "Não especificada", "Armazena usuários, ordens e registros de acompanhamento")
+System_Ext(geo, "Provedor Geográfico Externo", "Fornece mapas e consulta geográfica de endereços")
+
+Container_Boundary(webapp, "Aplicação Web de Gestão de Ordens") {
+  Component(auth, "Autenticação Interna", "Não especificada", "Valida credenciais e identifica papel do usuário")
+  Component(ordens, "Gestão de Ordens de Serviço", "Não especificada", "Cadastra, edita, atribui e aplica regras de situação das ordens")
+  Component(consultas, "Consultas e Painel", "Não especificada", "Lista ordens com filtros e resume quantidades por situação")
+  Component(monitoramento, "Monitoramento Diário", "Não especificada", "Sinaliza acompanhamento desatualizado e proximidade ao local do atendimento")
+  Component(mapa, "Acompanhamento em Mapa", "Não especificada", "Exibe última posição e histórico e diferencia indisponibilidade de localização")
+  Component(ui, "Interface Web Renderizada", "Não especificada", "Renderiza páginas no servidor para coordenador e técnico")
+}
+
+Rel(coord, ui, "Acessa coordenação, ordens e painel diário", "HTTPS")
+Rel(tec, ui, "Acessa funcionalidades do técnico e envia posições", "HTTPS")
+Rel(ui, auth, "Solicita autenticação e identifica papel", "Não especificada")
+Rel(ui, ordens, "Envia comandos de cadastro, atribuição e situação", "Não especificada")
+Rel(ui, consultas, "Solicita listagens, filtros e painel", "Não especificada")
+Rel(ui, monitoramento, "Solicita indicadores de atualização e proximidade", "Não especificada")
+Rel(ui, mapa, "Solicita última posição e histórico da ordem", "Não especificada")
+Rel(ordens, auth, "Verifica papel e permissões do usuário", "Não especificada")
+Rel(ordens, db, "Lê e grava ordens e usuários", "Não especificada")
+Rel(consultas, db, "Lê ordens para listagens e painel", "Não especificada")
+Rel(monitoramento, tracking, "Consulta posições e horários de atualização", "Não especificada")
+Rel(monitoramento, db, "Lê ordens em atendimento e endereços", "Não especificada")
+Rel(mapa, tracking, "Consulta última posição e histórico da ordem", "Não especificada")
+Rel(mapa, geo, "Obtém mapas e consulta geográfica do endereço", "HTTPS")
+
+@enduml

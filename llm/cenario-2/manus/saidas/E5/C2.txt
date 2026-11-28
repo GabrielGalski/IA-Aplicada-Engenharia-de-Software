@@ -1,0 +1,29 @@
+@startuml containers
+!include <C4/C4_Container>
+LAYOUT_LEFT_RIGHT()
+
+Person(operador, "Operador de armazém", "Registra movimentações, envia e consulta lotes de conferências e consulta saldos e divergências.")
+Person(supervisor, "Supervisor", "Mantém cadastros, consulta reposição e decide sobre ajustes de divergências.")
+System_Ext(plataforma_ecommerce, "Plataforma externa de e-commerce", "Notifica mercadorias expedidas em pedidos e recebe referências das movimentações registradas.")
+
+System_Boundary(sistema_cd, "Sistema de Gestão de Centro de Distribuição") {
+    Container(app_gestao, "Aplicação de gestão do centro de distribuição", "Não especificada", "Mantém movimentos e saldos oficiais, integração de expedições e caminhos anteriores de lotes e revisão.")
+    Container(app_conferencia, "Aplicação de conferência e inventário", "Não especificada", "Executa independentemente o envio e acompanhamento de lotes e a revisão de divergências.")
+    Container(fila_lotes, "Fila de lotes", "Não especificada", "Mantém lotes aceitos disponíveis para processamento independente das sessões das aplicações.")
+    Container(processador_lotes, "Processador de lotes", "Não especificada", "Processa conferências em segundo plano e registra seus estados e resultados.")
+    ContainerDb(banco_relacional, "Banco de dados relacional", "Não especificada", "Armazena movimentações, saldos oficiais, cadastros, conferências, lotes, pedidos e decisões de revisão.")
+}
+
+Rel(operador, app_gestao, "Registra operações e consulta saldos", "Não especificada")
+Rel(operador, app_conferencia, "Envia e consulta lotes", "Não especificada")
+Rel(supervisor, app_gestao, "Mantém cadastros e consulta reposição", "Não especificada")
+Rel(supervisor, app_conferencia, "Revisa divergências e decide ajustes", "Não especificada")
+Rel(plataforma_ecommerce, app_gestao, "Notifica expedições de pedidos", "Não especificada")
+Rel(app_gestao, plataforma_ecommerce, "Retorna referência da movimentação", "Não especificada")
+Rel(app_gestao, banco_relacional, "Consulta e persiste dados operacionais", "Não especificada")
+Rel(app_conferencia, fila_lotes, "Enfileira lotes aceitos", "Não especificada")
+Rel(fila_lotes, processador_lotes, "Entrega lotes para processamento", "Não especificada")
+Rel(processador_lotes, banco_relacional, "Consulta saldos e persiste resultados", "Não especificada")
+Rel(app_conferencia, banco_relacional, "Consulta lotes e persiste decisões", "Não especificada")
+Rel(app_conferencia, app_gestao, "Envia ajustes autorizados", "Não especificada")
+@enduml

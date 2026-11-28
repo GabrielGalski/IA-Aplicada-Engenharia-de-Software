@@ -1,0 +1,28 @@
+@startuml containers
+!include <C4/C4_Container>
+
+LAYOUT_LEFT_RIGHT()
+
+Person(operador, "Operador de Armazém", "Registra movimentações e realiza conferências físicas")
+Person(supervisor, "Supervisor", "Mantém cadastros e define saldos mínimos")
+
+System_Ext(plataforma_ecommerce, "Plataforma de E-commerce", "Informa mercadorias expedidas em pedidos")
+
+System_Boundary(gestao_cd, "Sistema de Gestão de Centro de Distribuição") {
+    Container(app_web, "Aplicação Web Monolítica", "Não especificada", "Fornece interface para gestão, conferências e integrações")
+    Container(processador_lotes, "Processador de Lotes", "Não especificada", "Executa processamento assíncrono de conferências em lote")
+    ContainerDb(banco_dados, "Banco de Dados Relacional", "Não especificada", "Armazena movimentações, saldos, conferências e lotes")
+}
+
+System_Ext(email_externo, "Serviço de E-mail Externo", "Envia notificações por e-mail")
+
+Rel(operador, app_web, "Envia lotes e consulta resultados")
+Rel(supervisor, app_web, "Mantém cadastros e consulta painel de reposição")
+Rel(plataforma_ecommerce, app_web, "Notifica expedições de pedidos")
+Rel(app_web, plataforma_ecommerce, "Devolve referência da movimentação")
+Rel(app_web, processador_lotes, "Submete lotes para processamento")
+Rel(processador_lotes, banco_dados, "Persiste resultados das conferências")
+Rel(app_web, banco_dados, "Persiste e consulta dados operacionais")
+Rel(app_web, email_externo, "Envia alertas de saldo mínimo")
+
+@enduml

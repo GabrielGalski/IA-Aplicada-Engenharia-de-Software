@@ -1,0 +1,39 @@
+@startuml componentes
+!include <C4/C4_Component>
+LAYOUT_LEFT_RIGHT()
+
+Person(operador, "Operador de armazém", "Registra movimentações e conferências e consulta saldos, divergências e resultados de lotes.")
+Person(supervisor, "Supervisor", "Mantém cadastros e saldos mínimos e consulta necessidades de reposição.")
+Container(fila_lotes, "Fila de lotes", "Não especificada", "Mantém lotes aceitos disponíveis para processamento independente da sessão e aplicação web.")
+Container(processador_lotes, "Processador de lotes", "Não especificada", "Processa conferências aceitas em segundo plano e registra estados e resultados.")
+ContainerDb(banco_relacional, "Banco de dados relacional", "Não especificada", "Armazena movimentações, saldos oficiais, cadastros, divergências, identificações, estados e resultados dos lotes.")
+
+Container_Boundary(app_gestao, "Aplicação de gestão do centro de distribuição") {
+    Component(interface_web, "Interface web", "Não especificada", "Apresenta operações e consultas disponíveis conforme o papel do usuário.")
+    Component(autorizacao, "Autorização", "Não especificada", "Identifica usuários e aplica permissões conforme seus papéis.")
+    Component(movimentacoes, "Gestão de movimentações", "Não especificada", "Registra entradas e saídas e mantém consistentes os saldos oficiais.")
+    Component(cadastros, "Gestão de cadastros", "Não especificada", "Mantém mercadorias, setores e saldos mínimos por mercadoria e setor.")
+    Component(consultas, "Consultas de estoque e reposição", "Não especificada", "Gera extratos, necessidades de reposição e consultas de estados e resultados dos lotes.")
+    Component(conferencias, "Gestão de conferências físicas", "Não especificada", "Registra conferências avulsas e divergências sem alterar os saldos oficiais.")
+    Component(lotes, "Gestão de lotes", "Não especificada", "Aceita lotes, atribui identificações e permite consultar seus estados e resultados.")
+    Component(acesso_dados, "Acesso a dados", "Não especificada", "Persiste e consulta os dados operacionais no banco relacional.")
+}
+
+Rel(operador, interface_web, "Registra e consulta operações", "Não especificada")
+Rel(supervisor, interface_web, "Mantém cadastros e consulta reposição", "Não especificada")
+Rel(interface_web, autorizacao, "Verifica usuário e papel", "Não especificada")
+Rel(interface_web, movimentacoes, "Solicita registro de movimentações", "Não especificada")
+Rel(interface_web, cadastros, "Solicita manutenção de cadastros", "Não especificada")
+Rel(interface_web, consultas, "Solicita extratos e reposição", "Não especificada")
+Rel(interface_web, conferencias, "Solicita conferências avulsas", "Não especificada")
+Rel(interface_web, lotes, "Envia lotes e consulta resultados", "Não especificada")
+Rel(movimentacoes, acesso_dados, "Persiste movimentações e atualiza saldos", "Não especificada")
+Rel(cadastros, acesso_dados, "Persiste mercadorias, setores e mínimos", "Não especificada")
+Rel(consultas, acesso_dados, "Consulta saldos, movimentações e lotes", "Não especificada")
+Rel(conferencias, acesso_dados, "Consulta saldo e persiste divergências", "Não especificada")
+Rel(lotes, fila_lotes, "Enfileira lotes aceitos", "Não especificada")
+Rel(lotes, acesso_dados, "Persiste identificações e consulta resultados", "Não especificada")
+Rel(acesso_dados, banco_relacional, "Lê e grava dados operacionais", "Não especificada")
+Rel(fila_lotes, processador_lotes, "Entrega lotes para processamento", "Não especificada")
+Rel(processador_lotes, banco_relacional, "Consulta saldos e persiste resultados", "Não especificada")
+@enduml

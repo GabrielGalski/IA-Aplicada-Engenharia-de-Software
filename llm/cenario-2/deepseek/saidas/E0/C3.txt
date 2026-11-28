@@ -1,0 +1,31 @@
+@startuml componentes
+!include <C4/C4_Component>
+LAYOUT_LEFT_RIGHT()
+
+Person(operador, "Operador de Armazém", "Registra entradas e saídas de mercadorias e consulta saldos e extratos.")
+Person(supervisor, "Supervisor", "Mantém cadastros, define saldos mínimos e consulta painel de reposição.")
+
+Container_Boundary(app_web, "Aplicação Web de Gestão de Centro de Distribuição") {
+  Component(ui_operacao, "Interface de Operação de Armazém", "Não especificada", "Permite registrar movimentações e consultar saldos e extratos.")
+  Component(gestor_movimentacoes, "Gestor de Movimentações", "Não especificada", "Valida e registra entradas e saídas atualizando o saldo oficial.")
+  Component(gestor_cadastros, "Gestor de Cadastros", "Não especificada", "Mantém mercadorias, setores e saldos mínimos por setor.")
+  Component(servico_saldo, "Serviço de Saldo Oficial", "Não especificada", "Calcula e fornece o saldo consistente por mercadoria e setor.")
+  Component(painel_reposicao, "Painel de Reposição", "Não especificada", "Identifica itens abaixo do mínimo e a quantidade faltante.")
+  Component(controle_acesso, "Controle de Acesso", "Não especificada", "Autentica usuários e aplica papéis de operador e supervisor.")
+}
+
+ContainerDb(bd_relacional, "Banco de Dados Relacional", "Não especificada", "Armazena movimentações, saldos oficiais, cadastros e parâmetros de reposição.")
+
+Rel(operador, ui_operacao, "Registra movimentações e consulta saldos", "HTTPS")
+Rel(supervisor, ui_operacao, "Mantém cadastros e consulta painel", "HTTPS")
+Rel(ui_operacao, controle_acesso, "Valida usuário e papel", "Não especificada")
+Rel(ui_operacao, gestor_movimentacoes, "Solicita registro de movimentações", "Não especificada")
+Rel(ui_operacao, gestor_cadastros, "Solicita manutenção de cadastros", "Não especificada")
+Rel(ui_operacao, painel_reposicao, "Solicita itens em reposição", "Não especificada")
+Rel(gestor_movimentacoes, servico_saldo, "Atualiza saldo após movimentação", "Não especificada")
+Rel(gestor_movimentacoes, bd_relacional, "Persiste movimentações registradas", "Não especificada")
+Rel(gestor_cadastros, bd_relacional, "Persiste mercadorias, setores e mínimos", "Não especificada")
+Rel(servico_saldo, bd_relacional, "Lê e grava saldo oficial", "Não especificada")
+Rel(painel_reposicao, servico_saldo, "Consulta saldos abaixo do mínimo", "Não especificada")
+
+@enduml

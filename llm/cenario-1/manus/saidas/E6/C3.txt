@@ -1,0 +1,51 @@
+@startuml componentes
+!include <C4/C4_Component>
+LAYOUT_LEFT_RIGHT()
+
+Person(coordenador, "Coordenador", "Gerencia ordens, acompanha a operação, registra ocorrências e analisa relatórios.")
+Person(tecnico, "Técnico", "Consulta ordens atribuídas, registra atendimentos, ocorrências e checkpoints.")
+
+Container(acompanhamento, "Serviço de Acompanhamento", "Não especificada", "Mantém históricos de checkpoints e fornece informações de acompanhamento por ordem.")
+Container(aplicacao_relatorios, "Aplicação de Relatórios", "Não especificada", "Processa relatórios operacionais sem acessar diretamente o banco operacional.")
+ContainerDb(banco_ordens, "Banco de Dados Relacional", "Não especificada", "Armazena usuários, ordens, anotações e registros de acompanhamento para consulta.")
+
+Container_Boundary(aplicacao_gestao, "Aplicação de Gestão de Ordens") {
+    Component(interface_web, "Interface Web Renderizada", "Não especificada", "Apresenta ordens, filtros, painel diário, acompanhamento, anotações e relatórios.")
+    Component(autenticacao, "Autenticação e Autorização", "Não especificada", "Autentica usuários e aplica permissões conforme papel e identidade.")
+    Component(gestao_ordens, "Gestão de Ordens", "Não especificada", "Aplica regras de cadastro, atribuição, edição, início, conclusão e cancelamento.")
+    Component(gestao_checkpoints, "Gestão de Checkpoints", "Não especificada", "Valida papel e responsabilidade, registra checkpoints e coordena transições correspondentes da ordem.")
+    Component(consultas_operacionais, "Consultas Operacionais", "Não especificada", "Fornece listagens filtradas e quantidades atuais de ordens por situação.")
+    Component(integracao_acompanhamento, "Integração com Acompanhamento", "Não especificada", "Consulta históricos e envia checkpoints ao serviço de acompanhamento.")
+    Component(gestao_anotacoes, "Gestão de Anotações", "Não especificada", "Registra e consulta anotações, preservando o contexto disponível no momento do registro.")
+    Component(historico_ordem, "Histórico da Ordem", "Não especificada", "Reúne anotações e checkpoints da ordem em ordem cronológica.")
+    Component(integracao_relatorios, "Integração com Relatórios", "Não especificada", "Prepara dados operacionais e de acompanhamento para processamento de relatórios.")
+    Component(acesso_dados, "Acesso a Dados", "Não especificada", "Lê e grava usuários, ordens e anotações no banco relacional.")
+}
+
+Rel(coordenador, interface_web, "Gerencia ordens e consulta relatórios", "Não especificada")
+Rel(tecnico, interface_web, "Consulta ordens e registra atendimentos e ocorrências", "Não especificada")
+Rel(interface_web, autenticacao, "Valida sessão e permissões", "Não especificada")
+Rel(interface_web, gestao_ordens, "Executa operações de ordens", "Não especificada")
+Rel(interface_web, gestao_checkpoints, "Registra checkpoints", "Não especificada")
+Rel(interface_web, consultas_operacionais, "Solicita listagens e quantidades", "Não especificada")
+Rel(interface_web, integracao_acompanhamento, "Solicita acompanhamento", "Não especificada")
+Rel(interface_web, gestao_anotacoes, "Registra e consulta anotações", "Não especificada")
+Rel(interface_web, historico_ordem, "Consulta histórico cronológico", "Não especificada")
+Rel(interface_web, integracao_relatorios, "Solicita relatórios por período", "Não especificada")
+Rel(gestao_checkpoints, autenticacao, "Valida papel e identidade", "Não especificada")
+Rel(gestao_checkpoints, gestao_ordens, "Valida responsável e coordena transições", "Não especificada")
+Rel(gestao_checkpoints, integracao_acompanhamento, "Registra checkpoints", "Não especificada")
+Rel(gestao_ordens, acesso_dados, "Lê e atualiza ordens", "Não especificada")
+Rel(consultas_operacionais, acesso_dados, "Consulta ordens", "Não especificada")
+Rel(autenticacao, acesso_dados, "Consulta usuários", "Não especificada")
+Rel(gestao_anotacoes, integracao_acompanhamento, "Obtém contexto disponível", "Não especificada")
+Rel(gestao_anotacoes, acesso_dados, "Persiste e consulta anotações", "Não especificada")
+Rel(historico_ordem, acesso_dados, "Consulta anotações da ordem", "Não especificada")
+Rel(historico_ordem, integracao_acompanhamento, "Consulta checkpoints da ordem", "Não especificada")
+Rel(acesso_dados, banco_ordens, "Lê e persiste dados", "Não especificada")
+Rel(integracao_acompanhamento, acompanhamento, "Consulta e envia checkpoints", "Não especificada")
+Rel(acompanhamento, banco_ordens, "Registra e consulta checkpoints", "Não especificada")
+Rel(acesso_dados, integracao_relatorios, "Fornece ordens e anotações", "Não especificada")
+Rel(integracao_acompanhamento, integracao_relatorios, "Fornece checkpoints e indicadores", "Não especificada")
+Rel(integracao_relatorios, aplicacao_relatorios, "Envia dados e recebe resultados", "Não especificada")
+@enduml

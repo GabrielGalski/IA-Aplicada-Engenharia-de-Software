@@ -1,0 +1,40 @@
+@startuml componentes
+!include <C4/C4_Component>
+LAYOUT_LEFT_RIGHT()
+
+Person(coord, "Coordenador", "Cadastra, atribui, acompanha ordens e consulta relatórios operacionais")
+Person(tec, "Técnico", "Consulta ordens atribuídas e registra checkpoints de atendimento")
+
+Container(relatorios, "Aplicação de Relatórios", "Não especificada", "Processa relatórios por período a partir de dados fornecidos pela gestão")
+ContainerDb(db, "Banco de Dados Relacional", "Não especificada", "Armazena usuários, ordens, anotações e checkpoints de atendimento")
+
+Container_Boundary(webapp, "Aplicação Web de Gestão de Ordens") {
+  Component(auth, "Autenticação Interna", "Não especificada", "Valida credenciais e identifica papel do usuário")
+  Component(ordens, "Gestão de Ordens de Serviço", "Não especificada", "Cadastra, edita, atribui e aplica regras de situação das ordens")
+  Component(checkpoints, "Checkpoints de Atendimento", "Não especificada", "Valida responsável e registra início, chegada opcional e conclusão")
+  Component(consultas, "Consultas e Painel", "Não especificada", "Lista ordens com filtros e sinaliza tempo desde último checkpoint")
+  Component(anotacoes, "Anotações de Ocorrência", "Não especificada", "Registra e consulta anotações com contexto de acompanhamento congelado")
+  Component(relatorios_integracao, "Integração de Relatórios", "Não especificada", "Monta dados da solicitação e encaminha à aplicação de relatórios")
+  Component(ui, "Interface Web Renderizada", "Não especificada", "Renderiza páginas no servidor para coordenador e técnico")
+}
+
+Rel(coord, ui, "Acessa ordens, painel, anotações e relatórios", "HTTPS")
+Rel(tec, ui, "Acessa funcionalidades do técnico e registra checkpoints", "HTTPS")
+Rel(ui, auth, "Solicita autenticação e identifica papel", "Não especificada")
+Rel(ui, ordens, "Envia comandos de cadastro, atribuição e situação", "Não especificada")
+Rel(ui, checkpoints, "Envia registros de início, chegada e conclusão", "Não especificada")
+Rel(ui, consultas, "Solicita listagens, filtros e painel", "Não especificada")
+Rel(ui, anotacoes, "Envia e consulta anotações de ocorrência", "Não especificada")
+Rel(ui, relatorios_integracao, "Solicita relatórios por período e filtros", "Não especificada")
+Rel(ordens, auth, "Verifica papel e permissões do usuário", "Não especificada")
+Rel(ordens, db, "Lê e grava ordens e usuários", "Não especificada")
+Rel(checkpoints, ordens, "Coordena transições de situação da ordem", "Não especificada")
+Rel(checkpoints, auth, "Verifica papel de técnico responsável", "Não especificada")
+Rel(checkpoints, db, "Grava e lê checkpoints com autor e horário", "Não especificada")
+Rel(consultas, db, "Lê ordens e último checkpoint para painel", "Não especificada")
+Rel(anotacoes, db, "Grava e lê anotações e contexto registrado", "Não especificada")
+Rel(anotacoes, checkpoints, "Obtém contexto de acompanhamento no momento do registro", "Não especificada")
+Rel(relatorios_integracao, db, "Lê ordens, anotações e checkpoints da solicitação", "Não especificada")
+Rel(relatorios_integracao, relatorios, "Envia dados da solicitação e recebe resultados", "Não especificada")
+
+@enduml

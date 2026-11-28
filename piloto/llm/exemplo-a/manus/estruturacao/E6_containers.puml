@@ -1,0 +1,21 @@
+@startuml containers
+!include <C4/C4_Container>
+LAYOUT_LEFT_RIGHT()
+
+Person(pessoa_operador, "Operador", "Administra entregas, consulta listagens e o painel diário, acompanha o histórico, registra ocorrências e solicita relatórios.")
+Person(pessoa_entregador, "Entregador", "Consulta entregas atribuídas, registra confirmações manuais de coleta, chegada e conclusão, e registra ou consulta ocorrências das próprias entregas.")
+
+System_Boundary(sistema_entregas, "Sistema de Gestão de Entregas") {
+    Container(app_web, "Aplicação web de gestão de entregas", "Páginas renderizadas no servidor; tecnologia não especificada", "Apresenta a interface existente, autentica usuários e coordena as regras de entrega, confirmações, ocorrências, consultas e solicitações de relatórios.")
+    Container(servico_acompanhamento, "Serviço de acompanhamento", "Não especificada", "Executa independentemente da aplicação principal; registra confirmações manuais com autor e horário e disponibiliza o histórico por entrega.")
+    ContainerDb(banco_relacional, "Banco de dados", "Banco de dados relacional; produto não especificado", "Mantém usuários, entregas, ocorrências, confirmações de acompanhamento e o contexto de acompanhamento registrado nas ocorrências.")
+    Container(app_relatorios, "Aplicação de Relatórios", "Aplicação separada; tecnologia não especificada", "Executada e mantida independentemente da aplicação de gestão. Processa os critérios e dados operacionais fornecidos por solicitação e devolve os resultados; não acessa diretamente o banco operacional nem mantém cadastro próprio de entregas.")
+}
+
+Rel(pessoa_operador, app_web, "Usa a interface existente para administrar entregas, consultar o painel e históricos, registrar ocorrências e solicitar relatórios", "Não especificada")
+Rel(pessoa_entregador, app_web, "Usa para consultar entregas atribuídas e registrar confirmações e ocorrências das próprias entregas", "Não especificada")
+Rel(app_web, banco_relacional, "Lê e persiste usuários, entregas e ocorrências e obtém dados para consultas e relatórios", "Não especificada")
+Rel(app_web, servico_acompanhamento, "Registra confirmações após validar o entregador e consulta a última confirmação e o histórico por entrega", "Não especificada")
+Rel(servico_acompanhamento, banco_relacional, "Persiste e consulta confirmações associadas à entrega, ao autor e ao horário", "Não especificada")
+Rel(app_web, app_relatorios, "Envia critérios e dados operacionais preparados por solicitação e recebe os resultados dos relatórios", "Não especificada")
+@enduml

@@ -1,0 +1,8 @@
+[ETAPA E5 — TURNO 3 DE 3: C3 - COMPONENTES]
+Com base nos requisitos desta etapa e mantendo estrita consistência com o C1 e o C2 que você acabou de gerar, produza agora APENAS a visão de Componentes (C3) da aplicação principal de gestão de centro de distribuição.
+
+Lembretes obrigatórios:
+- Abra exatamente UM Container_Boundary, usando o mesmo alias da aplicação principal de gestão de centro de distribuição definida no C2.
+- Represente os demais contêineres internos do C2 (bancos, processadores ou aplicações separadas) e sistemas externos fora dessa fronteira apenas como elementos de apoio (Container, ContainerDb, System_Ext), SEM abrir Container_Boundary para eles e SEM detalhar seus componentes internos.
+- Mantenha leitura rápida: 1 frase curta (máximo de 18 palavras, sem ponto-e-vírgula) por elemento e rótulo curto (máximo de 10 palavras) por relação, evidenciando responsabilidades internas e dependências do fluxo.
+- Retorne exclusivamente UM bloco Markdown plantuml completo (@startuml componentes até @enduml, com !include <C4/C4_Component> e LAYOUT_LEFT_RIGHT()), sem texto fora do bloco.

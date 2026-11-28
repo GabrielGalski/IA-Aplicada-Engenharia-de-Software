@@ -1,0 +1,14 @@
+{
+    "cenario":  "Sistema de Gestão de Centro de Distribuição",
+    "metodo":  "Estruturado encadeado (C1 -\u003e C2 -\u003e C3 por etapa, prompts concisos C4)",
+    "modelo":  "DeepSeek (modelo padrão da interface web em 26/11/2026, sem modo de pensamento)",
+    "interface":  "https://chat.deepseek.com/",
+    "modo":  "Padrão, sem extras e sem modo de pensamento",
+    "chat_novo":  true,
+    "busca_web":  false,
+    "memoria_plataforma":  "Não possui opção de memória na interface",
+    "instrucoes_personalizadas":  false,
+    "link_chat":  "https://chat.deepseek.com/share/au4w00lbulah1n1dbs",
+    "data_execucao":  "2026-11-26",
+    "observacoes":  "Mesmo modelo do Cenário 1: padrão sem extras, sem modo de pensamento, sem memória e sem instruções personalizadas."
+}

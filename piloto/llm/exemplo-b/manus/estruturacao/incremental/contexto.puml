@@ -1,0 +1,17 @@
+@startuml contexto
+!include <C4/C4_Context>
+LAYOUT_LEFT_RIGHT()
+
+Person(operador, "Operador", "Registra movimentações e contagens físicas; envia e consulta lotes de inventário; consulta saldo, extrato e divergências.")
+Person(supervisor, "Supervisor", "Mantém cadastros e saldos mínimos; consulta reposição e decide sobre ajustes de divergências.")
+System(sistema_estoque, "Sistema de Gestão de Estoque Industrial", "Mantém cadastros, movimentações e saldo oficial; oferece consultas de estoque, extrato e reposição.")
+System(app_inventario, "Aplicação de Inventário", "Aplicação interna com execução independente para receber e processar lotes, consultar resultados e revisar divergências.")
+System_Ext(producao_externa, "Aplicação de Produção", "Aplicação externa existente que informa apontamentos identificados de materiais consumidos.")
+
+Rel(operador, sistema_estoque, "Registra movimentações e contagens físicas; consulta saldo, extrato e reposição", "Não especificada")
+Rel(supervisor, sistema_estoque, "Mantém cadastros e saldos mínimos; consulta reposição", "Não especificada")
+Rel(operador, app_inventario, "Envia e consulta lotes de contagens, inclusive lotes históricos", "Não especificada")
+Rel(supervisor, app_inventario, "Consulta divergências e decide sobre ajustes ainda pendentes", "Não especificada")
+Rel(app_inventario, sistema_estoque, "Consulta referências de saldo e encaminha autorizações de ajuste para registro", "Não especificada")
+Rel(producao_externa, sistema_estoque, "Envia apontamentos de consumo e recebe referência da movimentação correspondente", "Não especificada")
+@enduml

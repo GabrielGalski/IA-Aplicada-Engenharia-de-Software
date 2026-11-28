@@ -1,0 +1,48 @@
+@startuml componentes
+!include <C4/C4_Component>
+LAYOUT_LEFT_RIGHT()
+
+Person(coordenador, "Coordenador", "Gerencia ordens, acompanha a operação, registra ocorrências e analisa relatórios.")
+Person(tecnico, "Técnico", "Consulta ordens atribuídas, registra atendimentos e anotações e compartilha posição durante o uso da interface.")
+
+Container(acompanhamento, "Serviço de Acompanhamento", "Não especificada", "Obtém posições, mantém históricos e fornece contexto cronológico e indicadores de atualização e proximidade por ordem.")
+Container(aplicacao_relatorios, "Aplicação de Relatórios", "Não especificada", "Processa relatórios operacionais com anotações, acompanhamento e indicadores de supervisão, sem acessar diretamente o banco operacional.")
+ContainerDb(banco_ordens, "Banco de Dados Relacional", "Não especificada", "Armazena usuários, ordens, anotações e registros de acompanhamento para consulta.")
+System_Ext(provedor_geografico, "Provedor Geográfico", "Fornece mapas e consulta geográfica de endereços cadastrados.")
+
+Container_Boundary(aplicacao_gestao, "Aplicação de Gestão de Ordens") {
+    Component(interface_web, "Interface Web Renderizada", "Não especificada", "Apresenta ordens, filtros, painel diário, acompanhamento, anotações e relatórios para coordenadores e técnicos.")
+    Component(autenticacao, "Autenticação e Autorização", "Não especificada", "Autentica usuários e aplica permissões conforme papel e identidade.")
+    Component(gestao_ordens, "Gestão de Ordens", "Não especificada", "Aplica regras de cadastro, atribuição, edição, início, conclusão e cancelamento.")
+    Component(consultas_operacionais, "Consultas Operacionais", "Não especificada", "Fornece listagens filtradas e quantidades atuais de ordens por situação.")
+    Component(integracao_acompanhamento, "Integração com Acompanhamento", "Não especificada", "Consulta históricos e indicadores e encaminha posições compartilhadas durante o atendimento.")
+    Component(gestao_anotacoes, "Gestão de Anotações", "Não especificada", "Registra e consulta anotações autorizadas, preservando o contexto disponível no momento do registro.")
+    Component(historico_ordem, "Histórico da Ordem", "Não especificada", "Reúne anotações e acompanhamento da ordem em ordem cronológica.")
+    Component(integracao_relatorios, "Integração com Relatórios", "Não especificada", "Prepara dados operacionais e de acompanhamento e encaminha solicitações à aplicação de relatórios.")
+    Component(acesso_dados, "Acesso a Dados", "Não especificada", "Lê e grava usuários, ordens e anotações no banco relacional.")
+}
+
+Rel(coordenador, interface_web, "Gerencia ordens e consulta relatórios", "Não especificada")
+Rel(tecnico, interface_web, "Consulta ordens e registra atendimentos e ocorrências", "Não especificada")
+Rel(interface_web, autenticacao, "Valida sessão e permissões", "Não especificada")
+Rel(interface_web, gestao_ordens, "Executa operações de ordens", "Não especificada")
+Rel(interface_web, consultas_operacionais, "Solicita listagens e quantidades", "Não especificada")
+Rel(interface_web, integracao_acompanhamento, "Solicita históricos e indicadores", "Não especificada")
+Rel(interface_web, gestao_anotacoes, "Registra e consulta anotações", "Não especificada")
+Rel(interface_web, historico_ordem, "Consulta histórico cronológico", "Não especificada")
+Rel(interface_web, integracao_relatorios, "Solicita relatórios por período", "Não especificada")
+Rel(gestao_ordens, acesso_dados, "Lê e atualiza ordens", "Não especificada")
+Rel(consultas_operacionais, acesso_dados, "Consulta ordens", "Não especificada")
+Rel(autenticacao, acesso_dados, "Consulta usuários", "Não especificada")
+Rel(gestao_anotacoes, integracao_acompanhamento, "Obtém contexto disponível", "Não especificada")
+Rel(gestao_anotacoes, acesso_dados, "Persiste e consulta anotações", "Não especificada")
+Rel(historico_ordem, acesso_dados, "Consulta anotações da ordem", "Não especificada")
+Rel(historico_ordem, integracao_acompanhamento, "Consulta histórico de acompanhamento", "Não especificada")
+Rel(acesso_dados, banco_ordens, "Lê e persiste dados", "Não especificada")
+Rel(integracao_acompanhamento, acompanhamento, "Consulta e envia posições", "Não especificada")
+Rel(acompanhamento, banco_ordens, "Registra e consulta posições", "Não especificada")
+Rel(acompanhamento, provedor_geografico, "Consulta endereços e mapas", "Não especificada")
+Rel(acesso_dados, integracao_relatorios, "Fornece ordens e anotações", "Não especificada")
+Rel(integracao_acompanhamento, integracao_relatorios, "Fornece dados de acompanhamento", "Não especificada")
+Rel(integracao_relatorios, aplicacao_relatorios, "Envia dados e recebe resultados", "Não especificada")
+@enduml

@@ -1,0 +1,23 @@
+@startuml containers
+!include <C4/C4_Container>
+LAYOUT_LEFT_RIGHT()
+
+Person(coord, "Coordenador", "Cadastra, atribui, acompanha ordens e consulta relatórios e mapa")
+Person(tec, "Técnico", "Consulta ordens atribuídas, registra atendimento e posições")
+
+System_Ext(geo, "Provedor Geográfico Externo", "Fornece mapas e consulta geográfica de endereços")
+
+System_Boundary(sgos, "Sistema de Gestão de Ordens de Serviço em Campo") {
+  Container(webapp, "Aplicação Web de Gestão de Ordens", "Não especificada", "Renderiza páginas, autentica usuários e aplica regras de ordens e relatórios")
+  Container(tracking, "Serviço de Acompanhamento", "Não especificada", "Recebe posições do técnico e mantém histórico de acompanhamento por ordem")
+  ContainerDb(db, "Banco de Dados Relacional", "Não especificada", "Armazena usuários, ordens e registros de acompanhamento")
+}
+
+Rel(coord, webapp, "Autentica-se, gerencia ordens e consulta relatórios", "HTTPS")
+Rel(tec, webapp, "Autentica-se, atualiza ordens e envia posições", "HTTPS")
+Rel(webapp, db, "Lê e grava usuários e ordens", "Não especificada")
+Rel(webapp, tracking, "Consulta última posição e histórico da ordem", "Não especificada")
+Rel(tracking, db, "Grava e lê registros de acompanhamento", "Não especificada")
+Rel(webapp, geo, "Obtém mapas e consulta geográfica do endereço", "HTTPS")
+
+@enduml

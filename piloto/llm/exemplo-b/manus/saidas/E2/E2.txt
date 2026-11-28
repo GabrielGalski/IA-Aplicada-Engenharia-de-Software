@@ -1,0 +1,88 @@
+@startuml contexto
+!include <C4/C4_Context>
+LAYOUT_LEFT_RIGHT()
+
+Person(operador, "Operador", "Registra movimentações e contagens físicas, envia lotes de contagens e consulta saldo, extrato, divergências e resultados dos lotes.")
+Person(supervisor, "Supervisor", "Mantém materiais, depósitos e saldos mínimos; consulta necessidades de reposição.")
+System(sistema_estoque, "Sistema de Gestão de Estoque Industrial", "Aplicação web monolítica para gerir movimentações, contagens físicas, lotes de contagens e saldo oficial dos materiais por depósito.")
+
+Rel(operador, sistema_estoque, "Registra entradas, saídas e contagens; envia lotes e consulta saldo, extrato, divergências e resultados", "Não especificada")
+Rel(supervisor, sistema_estoque, "Mantém cadastros e saldos mínimos; consulta painel de reposição", "Não especificada")
+@enduml
+
+@startuml containers
+!include <C4/C4_Container>
+LAYOUT_LEFT_RIGHT()
+
+Person(operador, "Operador", "Registra movimentações e contagens físicas, envia lotes de contagens e consulta saldo, extrato, divergências e resultados dos lotes.")
+Person(supervisor, "Supervisor", "Mantém materiais, depósitos e saldos mínimos; consulta necessidades de reposição.")
+
+System_Boundary(sistema_estoque, "Sistema de Gestão de Estoque Industrial") {
+    Container(app_estoque, "Aplicação de Gestão de Estoque", "Não especificada", "Aplicação web monolítica que reúne interface, controle de acesso e regras para movimentações, contagens individuais, envio e consulta de lotes, cadastros e reposição.")
+    Container(processador_lotes, "Processador de Lotes", "Não especificada", "Processa lotes de contagens de forma independente da aplicação web e da sessão do operador; registra estados e resultados sem alterar o saldo oficial.")
+    ContainerDb(banco_estoque, "Banco de Dados de Estoque", "Não especificada", "Armazena materiais, depósitos, movimentações, saldos oficiais, saldos mínimos, contagens, divergências, lotes aceitos, estados e resultados.")
+}
+
+Rel(operador, app_estoque, "Registra movimentações e contagens; envia lotes e consulta saldo, extrato, divergências e resultados", "Não especificada")
+Rel(supervisor, app_estoque, "Mantém cadastros e saldos mínimos; consulta painel de reposição", "Não especificada")
+Rel(app_estoque, banco_estoque, "Consulta e persiste cadastros, movimentações, saldos, contagens e lotes aceitos", "Não especificada")
+Rel(processador_lotes, banco_estoque, "Obtém lotes aceitos e persiste estados e resultados do processamento", "Não especificada")
+@enduml
+
+@startuml componentes
+!include <C4/C4_Component>
+LAYOUT_LEFT_RIGHT()
+
+Person(operador, "Operador", "Registra movimentações e contagens físicas, envia lotes de contagens e consulta saldo, extrato, divergências e resultados dos lotes.")
+Person(supervisor, "Supervisor", "Mantém materiais, depósitos e saldos mínimos; consulta necessidades de reposição.")
+
+Container_Boundary(app_estoque, "Aplicação de Gestão de Estoque") {
+    Component(interface_web, "Interface Web", "Não especificada", "Apresenta as funções de operação, consulta, manutenção de cadastros, contagem, envio de lotes e reposição.")
+    Component(controle_acesso, "Controle de Acesso", "Não especificada", "Identifica o usuário e aplica permissões conforme seu papel.")
+    Component(gestao_cadastros, "Gestão de Cadastros", "Não especificada", "Mantém materiais, depósitos e saldo mínimo por material e depósito.")
+    Component(registro_movimentacoes, "Registro de Movimentações", "Não especificada", "Registra entradas e saídas com material, depósito, quantidade, origem, responsável e horário.")
+    Component(gestao_saldos, "Gestão de Saldos", "Não especificada", "Aplica entradas e saídas ao saldo oficial por material e depósito.")
+    Component(consulta_estoque, "Consulta de Estoque", "Não especificada", "Consulta o saldo oficial e gera extratos por material, depósito e período.")
+    Component(painel_reposicao, "Painel de Reposição", "Não especificada", "Identifica saldos abaixo do mínimo e calcula a quantidade faltante para atingi-lo.")
+    Component(contagem_fisica, "Gestão de Contagens Físicas", "Não especificada", "Compara a quantidade física individual com o saldo oficial de referência, registra a divergência para consulta posterior e não altera o saldo oficial.")
+    Component(gestao_lotes, "Gestão de Lotes de Contagens", "Não especificada", "Aceita lotes, atribui uma identificação, registra as contagens e referências de saldo, e consulta estado e resultados associados ao identificador.")
+    Component(persistencia_estoque, "Persistência de Estoque", "Não especificada", "Acessa e persiste os dados de estoque, contagens e lotes no banco relacional.")
+}
+
+Container_Boundary(processador_lotes, "Processador de Lotes") {
+    Component(executor_lotes, "Executor de Lotes", "Não especificada", "Localiza lotes aceitos, coordena seu processamento e atualiza o estado, independentemente da aplicação web e da sessão do operador.")
+    Component(processamento_contagens, "Processamento de Contagens do Lote", "Não especificada", "Compara cada quantidade física com a referência oficial registrada para o lote, calcula e registra divergências e resultados sem alterar o saldo oficial.")
+    Component(persistencia_lotes, "Persistência de Lotes", "Não especificada", "Obtém lotes aceitos e persiste estados, divergências e resultados no banco relacional.")
+}
+
+ContainerDb(banco_estoque, "Banco de Dados de Estoque", "Não especificada", "Armazena materiais, depósitos, movimentações, saldos oficiais, saldos mínimos, contagens, divergências, lotes aceitos, estados e resultados.")
+
+Rel(operador, interface_web, "Registra movimentações e contagens; envia lotes e consulta saldo, extrato, divergências e resultados", "Não especificada")
+Rel(supervisor, interface_web, "Mantém cadastros e consulta reposição", "Não especificada")
+Rel(interface_web, controle_acesso, "Solicita identificação e autorização por papel", "Não especificada")
+Rel(interface_web, gestao_cadastros, "Encaminha operações de manutenção de cadastros", "Não especificada")
+Rel(interface_web, registro_movimentacoes, "Encaminha lançamentos de entrada e saída", "Não especificada")
+Rel(interface_web, consulta_estoque, "Solicita saldo oficial e extrato", "Não especificada")
+Rel(interface_web, painel_reposicao, "Solicita itens abaixo do mínimo e quantidades faltantes", "Não especificada")
+Rel(interface_web, contagem_fisica, "Encaminha quantidades físicas individuais e solicita divergências", "Não especificada")
+Rel(interface_web, gestao_lotes, "Encaminha lotes de contagens e solicita estado e resultados pelo identificador", "Não especificada")
+Rel(registro_movimentacoes, gestao_saldos, "Solicita aplicação da entrada ou saída ao saldo oficial", "Não especificada")
+Rel(gestao_cadastros, persistencia_estoque, "Consulta e persiste materiais, depósitos e saldos mínimos", "Não especificada")
+Rel(registro_movimentacoes, persistencia_estoque, "Persiste movimentações com origem, responsável e horário", "Não especificada")
+Rel(gestao_saldos, persistencia_estoque, "Consulta e atualiza saldos oficiais", "Não especificada")
+Rel(consulta_estoque, persistencia_estoque, "Consulta saldos oficiais e movimentações por filtros", "Não especificada")
+Rel(painel_reposicao, persistencia_estoque, "Consulta saldos oficiais e mínimos por material e depósito", "Não especificada")
+Rel(contagem_fisica, persistencia_estoque, "Consulta a referência oficial e persiste contagens individuais e divergências sem alterar o saldo", "Não especificada")
+Rel(gestao_lotes, gestao_saldos, "Consulta os saldos oficiais de referência das contagens do lote", "Não especificada")
+Rel(gestao_lotes, persistencia_estoque, "Persiste lotes aceitos, referências oficiais e dados necessários à consulta de estado e resultados", "Não especificada")
+Rel(executor_lotes, persistencia_lotes, "Obtém lotes aceitos e atualiza seus estados de processamento", "Não especificada")
+Rel(executor_lotes, processamento_contagens, "Encaminha os itens do lote para comparação e apuração de resultados", "Não especificada")
+Rel(processamento_contagens, persistencia_lotes, "Registra divergências e resultados associados ao lote", "Não especificada")
+Rel(persistencia_lotes, banco_estoque, "Consulta lotes aceitos e persiste estados, divergências e resultados", "Não especificada")
+Rel(persistencia_estoque, banco_estoque, "Consulta e persiste dados de estoque, contagens e lotes", "Não especificada")
+
+' Premissa: a origem e o ciclo de vida das credenciais e dos papéis não foram especificados; não se modela um provedor externo de identidade.
+' Premissa: para manter o saldo oficial consistente com as movimentações, o registro da movimentação e a atualização do saldo são persistidos atomicamente.
+' Premissa: como o instante da contagem física não é informado, o saldo oficial é registrado como referência quando o lote é aceito; o processamento posterior utiliza essa referência.
+' Premissa: o aceite ocorre após a persistência durável do lote e de suas referências, permitindo ao processador retomá-lo mesmo após o encerramento da sessão do operador.
+@enduml

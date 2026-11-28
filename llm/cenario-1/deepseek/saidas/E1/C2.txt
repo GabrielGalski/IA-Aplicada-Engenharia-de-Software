@@ -1,0 +1,17 @@
+@startuml containers
+!include <C4/C4_Container>
+LAYOUT_LEFT_RIGHT()
+
+Person(coord, "Coordenador", "Cadastra, atribui, acompanha ordens e consulta relatórios operacionais")
+Person(tec, "Técnico", "Consulta ordens atribuídas e registra início e conclusão")
+
+System_Boundary(sgos, "Sistema de Gestão de Ordens de Serviço em Campo") {
+  Container(webapp, "Aplicação Web de Gestão de Ordens", "Não especificada", "Renderiza páginas, autentica usuários e aplica regras de ordens e relatórios")
+  ContainerDb(db, "Banco de Dados Relacional", "Não especificada", "Armazena usuários e ordens de serviço de forma persistente")
+}
+
+Rel(coord, webapp, "Autentica-se, gerencia ordens e consulta relatórios", "HTTPS")
+Rel(tec, webapp, "Autentica-se e atualiza suas ordens pela interface web", "HTTPS")
+Rel(webapp, db, "Lê e grava usuários e ordens", "Não especificada")
+
+@enduml

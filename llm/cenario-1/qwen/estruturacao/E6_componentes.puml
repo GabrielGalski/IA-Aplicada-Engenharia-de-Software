@@ -1,0 +1,47 @@
+@startuml componentes
+!include <C4/C4_Component>
+
+LAYOUT_LEFT_RIGHT()
+
+Person(coordenador, "Coordenador", "Cadastra ordens e consulta relatórios operacionais")
+Person(tecnico, "Técnico", "Registra checkpoints e acompanha ordens atribuídas")
+
+ContainerDb(banco_dados, "Banco de Dados", "Relacional", "Armazena usuários ordens anotações e checkpoints")
+System_Ext(aplicacao_relatorios, "Aplicação de Relatórios", "Processa dados e gera relatórios analíticos")
+
+Container_Boundary(app_web, "Aplicação Web") {
+    Component(ctrl_auth, "Controlador de Autenticação", "Não especificada", "Valida credenciais e gerencia sessões de acesso")
+    Component(ctrl_os, "Controlador de Ordens", "Não especificada", "Processa cadastro edição e transições de status")
+    Component(ctrl_painel, "Controlador de Painel", "Não especificada", "Exibe quantidades e indicadores de acompanhamento")
+    Component(ctrl_anotacoes, "Controlador de Anotações", "Não especificada", "Registra e consulta anotações de ocorrência")
+    Component(ctrl_checkpoints, "Controlador de Checkpoints", "Não especificada", "Registra eventos manuais e valida responsabilidades")
+    Component(api_dados, "API de Dados para Relatórios", "Não especificada", "Fornece dados consolidados para aplicação externa")
+    Component(svc_regras, "Serviço de Regras de Negócio", "Não especificada", "Aplica validações de estado e permissões de papel")
+    Component(svc_indicadores, "Serviço de Indicadores", "Não especificada", "Calcula tempo desde último checkpoint registrado")
+    Component(repo_dados, "Repositório de Dados", "Não especificada", "Abstrai operações de leitura e escrita no banco")
+}
+
+Rel(coordenador, ctrl_auth, "Autentica para acessar o sistema")
+Rel(tecnico, ctrl_auth, "Autentica para acessar o sistema")
+Rel(coordenador, ctrl_os, "Gerencia ordens e consulta listagem")
+Rel(coordenador, ctrl_painel, "Visualiza painel com indicadores de status")
+Rel(coordenador, ctrl_anotacoes, "Registra e consulta anotações da ordem")
+Rel(tecnico, ctrl_os, "Consulta ordens e registra atendimentos")
+Rel(tecnico, ctrl_checkpoints, "Registra início chegada ou conclusão do atendimento")
+Rel(tecnico, ctrl_anotacoes, "Registra anotações nas ordens atribuídas")
+Rel(aplicacao_relatorios, api_dados, "Solicita dados consolidados para processamento")
+Rel(ctrl_auth, repo_dados, "Consulta dados de usuário ativo")
+Rel(ctrl_os, svc_regras, "Delega validação de regras operacionais")
+Rel(ctrl_os, repo_dados, "Persiste e recupera dados das ordens")
+Rel(ctrl_painel, repo_dados, "Consulta contagens de ordens por situação")
+Rel(ctrl_painel, svc_indicadores, "Solicita cálculo de indicadores de atendimento")
+Rel(ctrl_anotacoes, repo_dados, "Persiste e recupera anotações e contexto")
+Rel(ctrl_checkpoints, svc_regras, "Valida papel e responsabilidade antes do registro")
+Rel(ctrl_checkpoints, repo_dados, "Persiste registro de checkpoint e atualiza status")
+Rel(api_dados, repo_dados, "Recupera dados históricos e operacionais consolidados")
+Rel(api_dados, svc_indicadores, "Solicita cálculo de indicadores para relatório")
+Rel(svc_indicadores, repo_dados, "Consulta data do último checkpoint para cálculo")
+Rel(svc_regras, repo_dados, "Consulta estado atual para validações")
+Rel(repo_dados, banco_dados, "Executa consultas e atualizações SQL")
+
+@enduml

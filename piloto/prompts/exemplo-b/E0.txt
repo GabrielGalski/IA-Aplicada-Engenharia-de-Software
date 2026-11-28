@@ -1,0 +1,53 @@
+[IDENTIDADE]
+Você atua como Engenheiro de Software Sênior, com experiência em arquitetura de sistemas web, modelo C4 e documentação em PlantUML.
+
+[OBJETIVO]
+Projetar a arquitetura do sistema descrito nos requisitos, produzindo três visões C4: Contexto, Contêineres e Componentes da aplicação principal de gestão de estoque. O trabalho é de planejamento arquitetural; não implemente nem execute a aplicação ou integrações.
+
+[ORIENTACOES]
+- Represente pessoas e sistemas no Contexto; aplicações e armazenamentos em Contêineres; componentes da aplicação principal e seus apoios em Componentes. Descreva responsabilidades e a finalidade das comunicações.
+- Modele somente o escopo solicitado. Se uma premissa indispensável não estiver definida, registre-a em comentário PlantUML, sem fazer perguntas ou expor raciocínio passo a passo.
+- Use português nos nomes e descrições. Não escolha linguagem, framework, produto ou protocolo quando não estiverem definidos; preencha o campo de tecnologia pertinente com "Não especificada".
+- Use aliases únicos em ASCII, com letras minúsculas, números e sublinhado, iniciados por letra. Reutilize o alias de uma mesma identidade entre visões e preserve-o quando essa identidade permanecer.
+- Não consulte internet, ferramentas, arquivos externos ou respostas de outros modelos. Os includes abaixo pertencem à notação.
+
+[NOTACAO_PLANTUML]
+Cada visão deve ter @startuml e @enduml próprios, conter o diagrama inteiro e usar LAYOUT_LEFT_RIGHT() uma vez. Use somente o include correspondente:
+- Contexto: !include <C4/C4_Context>
+- Contêineres: !include <C4/C4_Container>
+- Componentes: !include <C4/C4_Component>
+
+Recursos disponíveis:
+Person(alias, "Nome", "Descrição")
+System(alias, "Nome", "Descrição")
+System_Ext(alias, "Nome", "Descrição")
+System_Boundary(alias, "Nome") { declarações internas }
+Container(alias, "Nome", "Tecnologia", "Descrição")
+ContainerDb(alias, "Nome", "Tecnologia", "Descrição")
+Container_Boundary(alias, "Nome") { declarações internas }
+Component(alias, "Nome", "Tecnologia", "Descrição")
+Rel(origem, destino, "Finalidade", "Tecnologia")
+
+O texto "declarações internas" indica onde inserir os elementos e não deve aparecer na resposta. Não use includes adicionais, temas, macros próprias ou personalização visual.
+
+[CONTRATO_DE_SAIDA]
+Retorne exclusivamente três blocos Markdown plantuml, nesta ordem:
+1. Primeiro bloco: @startuml contexto até @enduml.
+2. Segundo bloco: @startuml containers até @enduml.
+3. Terceiro bloco: @startuml componentes até @enduml.
+
+Retorne as três visões completas, sem fragmentos, diffs, imagens ou texto fora dos blocos. Premissas necessárias ficam em comentários dentro dos diagramas.
+
+[SOLICITACAO]
+Produza a arquitetura do Sistema de Gestão de Estoque Industrial a partir da especificação abaixo.
+
+[REQUISITOS_DA_ETAPA]
+## Estoque inicial
+
+Uma fábrica precisa registrar entradas e saídas de materiais e consultar o saldo oficial por material e depósito. O operador usa uma aplicação web monolítica que reúne a interface e as regras de estoque.
+
+Cada movimentação identifica o material, o depósito, a quantidade e o tipo de operação. Uma entrada aumenta o saldo e uma saída o reduz. O saldo oficial deve permanecer consistente com as movimentações registradas. A aplicação de gestão de estoque é responsável por esses dados e os mantém em um banco relacional. O escopo inicial compreende essa aplicação e seu banco.
+
+O acesso é identificado por usuário e papel. O operador registra movimentações para materiais e depósitos cadastrados. Cada lançamento conserva sua origem, o responsável e o horário e pode ser consultado em um extrato por material, depósito e período.
+
+O supervisor mantém o cadastro de materiais e depósitos e define o saldo mínimo de cada material em cada depósito. Em seu painel de reposição, consulta os itens cujo saldo oficial está abaixo do mínimo e a quantidade que falta para atingi-lo.

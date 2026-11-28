@@ -1,0 +1,18 @@
+@startuml containers
+!include <C4/C4_Container>
+
+LAYOUT_LEFT_RIGHT()
+
+Person(coordenador, "Coordenador", "Cadastra ordens e consulta relatórios operacionais")
+Person(tecnico, "Técnico", "Consulta ordens atribuídas e registra atendimentos")
+
+System_Boundary(sistema_gestao_os, "Sistema de Gestão de OS") {
+    Container(app_web, "Aplicação Web", "Não especificada", "Renderiza páginas e aplica regras de negócio")
+    ContainerDb(banco_dados, "Banco de Dados", "Relacional", "Armazena usuários e ordens de serviço")
+}
+
+Rel(coordenador, app_web, "Gerencia ordens e consulta relatórios")
+Rel(tecnico, app_web, "Consulta ordens e registra atendimentos")
+Rel(app_web, banco_dados, "Persiste e consulta dados operacionais")
+
+@enduml

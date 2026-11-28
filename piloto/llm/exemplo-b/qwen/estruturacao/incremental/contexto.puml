@@ -1,0 +1,24 @@
+@startuml contexto
+!include <C4/C4_Context>
+LAYOUT_LEFT_RIGHT()
+
+' Premissa: a aplicação de produção é o único sistema externo integrado; sua comunicação permanece ativa.
+' Premissa: identidade, papéis e dados são geridos pelas próprias aplicações; o acesso dos usuários ocorre por navegador web, com protocolo não definido.
+' Premissa: os caminhos antigos de envio e aprovação de inventários na aplicação de estoque estão desativados; a aplicação de inventário é o único caminho para envio e consulta de lotes e para revisão de divergências.
+' Premissa: os lotes aceitos antes da mudança concluem o processamento e permanecem consultáveis pela aplicação de inventário.
+' Premissa: as autorizações já efetivadas continuam válidas e não geram novos ajustes; a aplicação única por divergência permanece garantida.
+' Premissa: o operador consulta o estado e os resultados dos lotes pela identificação recebida no aceite; o processamento não depende da sessão do operador.
+' Premissa: somente a autorização do supervisor gera correção do saldo oficial, aplicada uma única vez por divergência; a rejeição não gera lançamento.
+' Premissa: a consulta ao extrato e o acompanhamento da reposição permanecem na aplicação de estoque.
+' Premissa: o protocolo de integração e o mecanismo de autenticação da aplicação de produção não estão especificados; a referência devolvida identifica a movimentação de saída e permite consultá-la no extrato.
+
+Person(operador, "Operador de Estoque", "Registra entradas e saídas de materiais cadastrados, informa quantidades físicas contadas e consulta o saldo oficial, o extrato e as divergências na aplicação de estoque; envia e consulta lotes de contagens exclusivamente pela aplicação de inventário, inclusive os aceitos antes do encerramento do fluxo antigo.")
+Person(supervisor, "Supervisor de Estoque", "Mantém o cadastro de materiais e depósitos, define o saldo mínimo por material e depósito e acompanha o painel de reposição na aplicação de estoque; revisa as divergências de inventário, autorizando ou rejeitando o ajuste de cada uma, exclusivamente pela aplicação de inventário.")
+
+System(gestao_estoque, "Sistema de Gestão de Estoque Industrial", "Sistema com aplicação web monolítica de estoque responsável pelas movimentações, pelo saldo oficial, pelas contagens, pelos cadastros e pela reposição, e aplicação de inventário interna com execução independente, único caminho para envio e consulta de lotes de contagens e revisão de divergências; os caminhos antigos de envio e aprovação de inventários na aplicação de estoque estão desativados, e a comunicação com a aplicação de produção permanece ativa.")
+System_Ext(aplicacao_producao, "Aplicação de Produção", "Aplicação externa já existente que aponta os materiais consumidos na produção, informando identificação única do apontamento, material, depósito e quantidade consumida.")
+
+Rel(operador, gestao_estoque, "Registrar movimentações, informar contagens, consultar saldo oficial, extrato e divergências, e enviar e consultar lotes pela aplicação de inventário", "Não especificada")
+Rel(supervisor, gestao_estoque, "Manter materiais, depósitos e saldos mínimos, acompanhar a reposição e revisar divergências, autorizando ou rejeitando ajustes pela aplicação de inventário", "Não especificada")
+Rel(aplicacao_producao, gestao_estoque, "Informar apontamentos de consumo com identificação única, material, depósito e quantidade, e receber a referência da movimentação registrada; reenvios retornam a referência original", "Não especificada")
+@enduml

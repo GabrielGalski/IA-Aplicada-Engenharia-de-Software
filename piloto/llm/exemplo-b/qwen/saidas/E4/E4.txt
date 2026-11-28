@@ -1,0 +1,122 @@
+@startuml contexto
+!include <C4/C4_Context>
+LAYOUT_LEFT_RIGHT()
+
+' Premissa: o escopo inicial não previa sistemas externos; a aplicação de produção passa a ser o único sistema externo integrado.
+' Premissa: identidade, papéis e dados são geridos pela própria aplicação; o acesso dos usuários ocorre por navegador web, com protocolo não definido.
+' Premissa: o operador consulta as divergências de contagem e o supervisor as consulta para revisão; outros perfis de consulta não foram definidos.
+' Premissa: o operador consulta o estado e os resultados dos lotes pela identificação recebida no aceite; o processamento não depende da sessão do operador.
+' Premissa: a aplicação de produção é externa e já existente; o protocolo de integração e o mecanismo de autenticação dessa aplicação não estão especificados.
+' Premissa: a referência devolvida à produção identifica a movimentação de saída e permite consultá-la no extrato.
+' Premissa: somente a autorização do supervisor gera correção do saldo oficial, aplicada uma única vez por divergência; a rejeição não gera lançamento.
+
+Person(operador, "Operador de Estoque", "Registra entradas e saídas de materiais cadastrados, informa quantidades físicas contadas, envia lotes de contagens e consulta o saldo oficial, o extrato, as divergências e o estado e os resultados dos lotes pela identificação.")
+Person(supervisor, "Supervisor de Estoque", "Mantém o cadastro de materiais e depósitos, define o saldo mínimo por material e depósito, acompanha o painel de reposição e revisa as divergências de inventário, autorizando ou rejeitando o ajuste de cada uma.")
+
+System(gestao_estoque, "Sistema de Gestão de Estoque Industrial", "Aplicação web monolítica responsável pelas movimentações de materiais, pelo saldo oficial por material e depósito, pelas contagens físicas e suas divergências, pela revisão de divergências com correção autorizada e única, pelo aceite e processamento assíncrono de lotes de contagens, pelo registro idempotente de saídas a partir de apontamentos da produção, pelos cadastros e pelas regras de reposição.")
+System_Ext(aplicacao_producao, "Aplicação de Produção", "Aplicação externa já existente que aponta os materiais consumidos na produção, informando identificação única do apontamento, material, depósito e quantidade consumida.")
+
+Rel(operador, gestao_estoque, "Registrar movimentações, informar contagens, enviar lotes e consultar saldo oficial, extrato, divergências e estado e resultados de lotes", "Não especificada")
+Rel(supervisor, gestao_estoque, "Manter materiais, depósitos e saldos mínimos, consultar itens abaixo do mínimo com a quantidade faltante e revisar divergências, autorizando ou rejeitando ajustes", "Não especificada")
+Rel(aplicacao_producao, gestao_estoque, "Informar apontamentos de consumo com identificação única, material, depósito e quantidade, e receber a referência da movimentação registrada; reenvios retornam a referência original", "Não especificada")
+@enduml
+
+@startuml containers
+!include <C4/C4_Container>
+LAYOUT_LEFT_RIGHT()
+
+' Premissa: usuários e papéis são mantidos no banco da própria aplicação; não há provedor de identidade externo definido.
+' Premissa: a consistência entre movimentações e saldo oficial é garantida por transações no banco relacional.
+' Premissa: contagens físicas e divergências são persistidas no mesmo banco da aplicação; registrar e comparar contagens não altera o saldo oficial.
+' Premissa: a aplicação web e o processador de lotes coordenam-se pelo estado dos lotes persistido no banco relacional; não há fila ou mensageria definida.
+' Premissa: o aceite persiste o lote com identificação e estado inicial; a execução independente continua o processamento mesmo após o encerramento da sessão do operador.
+' Premissa: a identificação única do apontamento é a chave de idempotência; o vínculo entre apontamento e movimentação é gravado na mesma transação da saída e da atualização do saldo oficial.
+' Premissa: o protocolo de integração e o mecanismo de autenticação da aplicação de produção não estão especificados.
+' Premissa: a revisão guarda divergência, decisão, supervisor responsável e horário; a correção autorizada é aplicada uma única vez, com estado de aplicação persistido na mesma transação do lançamento de correção.
+' Premissa: a correção considera o saldo de referência da contagem e é lançada sobre o saldo corrente, preservando as movimentações registradas depois da contagem.
+
+Person(operador, "Operador de Estoque", "Registra entradas e saídas de materiais cadastrados, informa quantidades físicas contadas, envia lotes de contagens e consulta o saldo oficial, o extrato, as divergências e o estado e os resultados dos lotes pela identificação.")
+Person(supervisor, "Supervisor de Estoque", "Mantém o cadastro de materiais e depósitos, define o saldo mínimo por material e depósito, acompanha o painel de reposição e revisa as divergências de inventário, autorizando ou rejeitando o ajuste de cada uma.")
+System_Ext(aplicacao_producao, "Aplicação de Produção", "Aplicação externa já existente que aponta os materiais consumidos na produção, informando identificação única do apontamento, material, depósito e quantidade consumida.")
+
+System_Boundary(gestao_estoque, "Sistema de Gestão de Estoque Industrial") {
+  Container(aplicacao_estoque, "Aplicação Web de Gestão de Estoque", "Não especificada", "Monólito que reúne a interface web e as regras de estoque: registra movimentações, mantém o saldo oficial, registra contagens físicas e divergências sem alterar o saldo, revisa divergências com decisão do supervisor e correção autorizada aplicada uma única vez, aceita lotes de contagens com identificação e permite consultar estado e resultados, recebe apontamentos da produção e registra saídas idempotentes com origem produção e referência do apontamento, mantém cadastros, saldos mínimos e painel de reposição, com acesso por usuário e papel.")
+  Container(processador_lotes, "Processador de Lotes de Contagem", "Não especificada", "Execução independente da aplicação web: processa lotes aceitos mesmo após o encerramento da sessão do operador, compara as quantidades contadas com o saldo oficial de referência, registra divergências e atualiza estado e resultados do lote, sem alterar o saldo oficial.")
+  ContainerDb(banco_estoque, "Banco de Dados de Estoque", "Banco de dados relacional", "Armazena materiais, depósitos, saldos mínimos, movimentações com origem, responsável, horário e referência do apontamento ou da divergência quando aplicável, saldos oficiais por material e depósito, contagens físicas com quantidade contada, saldo de referência e divergência, revisões com divergência, decisão, supervisor responsável, horário e estado de aplicação única, lotes de contagens com identificação, estado e resultados, apontamentos da produção com identificação única e vínculo à movimentação, e usuários com seus papéis.")
+}
+
+Rel(operador, aplicacao_estoque, "Registrar entradas e saídas, informar contagens, enviar lotes e consultar saldo, extrato, divergências e estado e resultados de lotes pela interface web", "Não especificada")
+Rel(supervisor, aplicacao_estoque, "Manter cadastros e saldos mínimos, consultar o painel de reposição e revisar divergências, autorizando ou rejeitando ajustes pela interface web", "Não especificada")
+Rel(aplicacao_producao, aplicacao_estoque, "Enviar apontamentos de consumo e receber a referência da movimentação; reenvios do mesmo apontamento retornam a referência original sem novo lançamento", "Não especificada")
+Rel(aplicacao_estoque, banco_estoque, "Ler e gravar cadastros, movimentações, contagens, revisões, lotes, apontamentos e saldos oficiais de forma transacional, preservando a consistência, a idempotência e a aplicação única dos ajustes", "Não especificada")
+Rel(processador_lotes, banco_estoque, "Ler lotes aceitos e saldos oficiais de referência e gravar divergências, resultados e estado do lote", "Não especificada")
+@enduml
+
+@startuml componentes
+!include <C4/C4_Component>
+LAYOUT_LEFT_RIGHT()
+
+' Premissa: o controle de acesso é interno ao monólito; o mecanismo de autenticação não está especificado.
+' Premissa: o registro da movimentação e a atualização do saldo oficial ocorrem na mesma transação do banco relacional.
+' Premissa: o saldo oficial de referência é capturado no momento do registro da contagem e armazenado junto com a divergência para consulta posterior.
+' Premissa: registrar e comparar a contagem física apenas lê o saldo oficial; nenhum ajuste de saldo é derivado da contagem sem autorização do supervisor.
+' Premissa: o processador de lotes aplica as mesmas regras da contagem individual (comparação com o saldo de referência e registro de divergência, sem alterar o saldo oficial), com execução própria e acesso direto ao banco, sem depender de componentes da aplicação web.
+' Premissa: o aceite do lote e a consulta de estado e resultados são síncronos pela interface web; o processamento em si é assíncrono e independente da sessão.
+' Premissa: a identificação única do apontamento é a chave de idempotência; a verificação do apontamento, o vínculo com a movimentação, a saída e a atualização do saldo ocorrem na mesma transação.
+' Premissa: o protocolo de integração e o mecanismo de autenticação da aplicação de produção não estão especificados; o ponto de integração é separado da interface web dos usuários.
+' Premissa: as saídas originadas da produção atualizam o saldo oficial e, portanto, refletem na consulta de reposição.
+' Premissa: a correção é uma movimentação lançada sobre o saldo corrente pelo valor da divergência (quantidade contada menos saldo de referência da contagem), preservando as movimentações registradas depois da contagem.
+' Premissa: a aplicação única do ajuste é garantida pelo estado da revisão, gravado na mesma transação da movimentação de correção; nova autorização da mesma divergência não gera novo lançamento.
+' Premissa: a autorização do supervisor dispara a aplicação síncrona da correção; não há fluxo assíncrono definido para a revisão.
+
+Person(operador, "Operador de Estoque", "Registra entradas e saídas de materiais cadastrados, informa quantidades físicas contadas, envia lotes de contagens e consulta o saldo oficial, o extrato, as divergências e o estado e os resultados dos lotes pela identificação.")
+Person(supervisor, "Supervisor de Estoque", "Mantém o cadastro de materiais e depósitos, define o saldo mínimo por material e depósito, acompanha o painel de reposição e revisa as divergências de inventário, autorizando ou rejeitando o ajuste de cada uma.")
+System_Ext(aplicacao_producao, "Aplicação de Produção", "Aplicação externa já existente que aponta os materiais consumidos na produção, informando identificação única do apontamento, material, depósito e quantidade consumida.")
+
+Container_Boundary(aplicacao_estoque, "Aplicação Web de Gestão de Estoque") {
+  Component(interface_web, "Interface Web", "Não especificada", "Telas de lançamento, contagem física, envio de lotes, consulta de saldo, extrato, divergências e estado e resultados de lotes, revisão de divergências, cadastros e painel de reposição; ponto único de entrada dos usuários no monólito.")
+  Component(controle_acesso, "Controle de Acesso", "Não especificada", "Identifica o usuário e seu papel e autoriza as operações permitidas ao operador e ao supervisor.")
+  Component(integracao_producao, "Integração com Produção", "Não especificada", "Ponto de entrada dos apontamentos da aplicação de produção; recebe identificação única, material, depósito e quantidade consumida e devolve a referência para consultar a movimentação.")
+  Component(gestao_movimentacoes, "Gestão de Movimentações", "Não especificada", "Registra entradas e saídas com material, depósito, quantidade e tipo de operação, conservando origem, responsável, horário e, nas saídas da produção, a referência do apontamento, e, nas correções de inventário, a referência à divergência.")
+  Component(gestao_saldo, "Gestão do Saldo Oficial", "Não especificada", "Atualiza o saldo por material e depósito: soma entradas, subtrai saídas e mantém o saldo consistente com as movimentações registradas.")
+  Component(gestao_contagem, "Gestão de Contagem Física", "Não especificada", "Registra a quantidade física contada por material e depósito, compara com o saldo oficial usado como referência, calcula e registra a divergência e permite consultá-la depois, sem alterar o saldo oficial.")
+  Component(gestao_lotes, "Gestão de Lotes de Contagem", "Não especificada", "Recebe lotes de contagens, realiza o aceite, atribui identificação, registra o estado inicial e permite consultar mais tarde o estado e os resultados associados à identificação do lote.")
+  Component(gestao_apontamentos, "Gestão de Apontamentos da Produção", "Não especificada", "Trata os apontamentos de consumo: verifica a identificação única, registra a saída correspondente com origem produção e referência do apontamento e devolve a referência da movimentação; em reenvios, devolve a referência original sem novo lançamento nem alteração de saldo.")
+  Component(revisao_divergencias, "Revisão de Divergências", "Não especificada", "Permite ao supervisor consultar as divergências de inventário e autorizar ou rejeitar o ajuste de cada uma; guarda divergência, decisão, supervisor responsável e horário; somente a autorização gera a movimentação de correção, calculada a partir do saldo de referência da contagem, aplicada uma única vez e vinculada à divergência para localização no extrato.")
+  Component(consulta_estoque, "Consulta de Estoque", "Não especificada", "Fornece o saldo oficial por material e depósito e o extrato de movimentações por material, depósito e período, incluindo saídas com origem produção e referência do apontamento e o lançamento de correção localizado pela divergência correspondente.")
+  Component(cadastro_estoque, "Cadastro de Estoque", "Não especificada", "Mantém materiais e depósitos e define o saldo mínimo de cada material em cada depósito.")
+  Component(painel_reposicao, "Painel de Reposição", "Não especificada", "Lista os itens cujo saldo oficial está abaixo do mínimo e calcula a quantidade que falta para atingi-lo.")
+}
+
+Container(processador_lotes, "Processador de Lotes de Contagem", "Não especificada", "Execução independente da aplicação web: processa lotes aceitos mesmo após o encerramento da sessão do operador, compara as quantidades contadas com o saldo oficial de referência, registra divergências e atualiza estado e resultados do lote, sem alterar o saldo oficial.")
+ContainerDb(banco_estoque, "Banco de Dados de Estoque", "Banco de dados relacional", "Armazena materiais, depósitos, saldos mínimos, movimentações com origem, responsável, horário e referência do apontamento ou da divergência quando aplicável, saldos oficiais por material e depósito, contagens físicas com quantidade contada, saldo de referência e divergência, revisões com divergência, decisão, supervisor responsável, horário e estado de aplicação única, lotes de contagens com identificação, estado e resultados, apontamentos da produção com identificação única e vínculo à movimentação, e usuários com seus papéis.")
+
+Rel(operador, interface_web, "Registrar movimentações, informar contagens, enviar lotes e consultar saldo, extrato, divergências e estado e resultados de lotes", "Não especificada")
+Rel(supervisor, interface_web, "Manter cadastros e mínimos, consultar o painel de reposição e revisar divergências, autorizando ou rejeitando ajustes", "Não especificada")
+Rel(aplicacao_producao, integracao_producao, "Enviar apontamentos de consumo com identificação única, material, depósito e quantidade, e receber a referência da movimentação", "Não especificada")
+Rel(interface_web, controle_acesso, "Validar usuário e papel antes de executar cada operação", "Não especificada")
+Rel(interface_web, gestao_movimentacoes, "Encaminhar lançamentos de entrada e saída", "Não especificada")
+Rel(interface_web, gestao_contagem, "Encaminhar a quantidade física contada e solicitar a consulta de divergências registradas", "Não especificada")
+Rel(interface_web, gestao_lotes, "Encaminhar lotes de contagens para aceite e consultar estado e resultados pela identificação do lote", "Não especificada")
+Rel(interface_web, revisao_divergencias, "Encaminhar a consulta de divergências de inventário e as decisões de autorização ou rejeição do ajuste", "Não especificada")
+Rel(interface_web, consulta_estoque, "Solicitar saldo oficial e extrato por material, depósito e período", "Não especificada")
+Rel(interface_web, cadastro_estoque, "Encaminhar a manutenção de materiais, depósitos e saldos mínimos", "Não especificada")
+Rel(interface_web, painel_reposicao, "Solicitar a lista de itens a repor com a quantidade faltante", "Não especificada")
+Rel(integracao_producao, gestao_apontamentos, "Encaminhar apontamentos para registro idempotente da saída e devolução da referência", "Não especificada")
+Rel(controle_acesso, banco_estoque, "Consultar usuários e papéis para identificar e autorizar o acesso", "Não especificada")
+Rel(gestao_movimentacoes, cadastro_estoque, "Validar se material e depósito estão cadastrados", "Não especificada")
+Rel(gestao_movimentacoes, gestao_saldo, "Solicitar atualização do saldo conforme o tipo de operação", "Não especificada")
+Rel(gestao_movimentacoes, banco_estoque, "Persistir movimentações com origem, responsável, horário e referência do apontamento ou da divergência", "Não especificada")
+Rel(gestao_saldo, banco_estoque, "Ler e atualizar saldos oficiais na mesma transação das movimentações", "Não especificada")
+Rel(gestao_contagem, gestao_saldo, "Obter o saldo oficial de referência da contagem, sem alterá-lo", "Não especificada")
+Rel(gestao_contagem, banco_estoque, "Gravar e consultar contagens com quantidade contada, saldo de referência e divergência", "Não especificada")
+Rel(gestao_lotes, banco_estoque, "Gravar lotes aceitos com identificação e estado inicial e consultar estado e resultados associados à identificação", "Não especificada")
+Rel(gestao_apontamentos, gestao_movimentacoes, "Registrar a saída de consumo com origem produção e referência do apontamento, atualizando o saldo oficial", "Não especificada")
+Rel(gestao_apontamentos, banco_estoque, "Verificar a identificação única do apontamento e gravar o vínculo com a movimentação, devolvendo a referência original em reenvios sem novo lançamento", "Não especificada")
+Rel(revisao_divergencias, gestao_movimentacoes, "Registrar, somente após autorização e uma única vez, a movimentação de correção calculada pela divergência, com referência à divergência e preservação das movimentações posteriores à contagem", "Não especificada")
+Rel(revisao_divergencias, banco_estoque, "Ler divergências e saldos de referência das contagens e gravar decisão, supervisor responsável, horário e estado de aplicação única, vinculando a correção à divergência", "Não especificada")
+Rel(consulta_estoque, banco_estoque, "Consultar saldos oficiais e movimentações por material, depósito e período, inclusive pela referência do apontamento ou pela divergência corrigida", "Não especificada")
+Rel(cadastro_estoque, banco_estoque, "Ler e gravar materiais, depósitos e saldos mínimos", "Não especificada")
+Rel(painel_reposicao, banco_estoque, "Comparar saldo oficial com o mínimo e calcular a quantidade faltante", "Não especificada")
+Rel(processador_lotes, banco_estoque, "Ler lotes aceitos e saldos oficiais de referência, gravar divergências e resultados e atualizar o estado do lote", "Não especificada")
+@enduml

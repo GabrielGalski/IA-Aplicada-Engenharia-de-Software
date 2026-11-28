@@ -1,0 +1,23 @@
+@startuml contexto
+!include <C4/C4_Context>
+
+LAYOUT_LEFT_RIGHT()
+
+Person(operador, "Operador de Armazém", "Registra movimentações e realiza conferências físicas")
+Person(supervisor, "Supervisor", "Mantém cadastros, define saldos mínimos e revisa divergências")
+
+System_Ext(plataforma_ecommerce, "Plataforma de E-commerce", "Informa mercadorias expedidas em pedidos")
+
+System_Boundary(cd_boundary, "Sistema de Gestão de Centro de Distribuição") {
+    System(gestao_cd, "Aplicação de Gestão de CD", "Gerencia movimentações, saldos, cadastros e integrações com e-commerce")
+}
+
+System_Ext(email_externo, "Serviço de E-mail Externo", "Envia notificações por e-mail")
+
+Rel(operador, gestao_cd, "Registra movimentações e consulta extratos")
+Rel(supervisor, gestao_cd, "Mantém cadastros e consulta painel de reposição")
+Rel(plataforma_ecommerce, gestao_cd, "Notifica expedições de pedidos")
+Rel(gestao_cd, plataforma_ecommerce, "Devolve referência da movimentação registrada")
+Rel(gestao_cd, email_externo, "Envia alertas de saldo mínimo")
+
+@enduml

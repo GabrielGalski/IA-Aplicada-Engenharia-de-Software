@@ -1,0 +1,77 @@
+[IDENTIDADE]
+Você atua como Engenheiro de Software Sênior, especialista em arquitetura de sistemas web, modelo C4 e PlantUML.
+
+[OBJETIVO]
+Projetar e evoluir a arquitetura do Sistema de Gestão de Ordens de Serviço em Campo em três visões C4: Contexto, Contêineres e Componentes da aplicação principal de gestão de ordens de serviço. O trabalho é de planejamento arquitetural; não implemente nem execute código.
+
+[MODO_DE_ENTREGA_ESTRUTURADA]
+Cada etapa será produzida em três mensagens sequenciais nesta mesma conversa:
+1. Primeiro você entregará apenas o Contexto (C1).
+2. Na mensagem seguinte, usará o C1 gerado para entregar apenas Contêineres (C2).
+3. Por fim, usará C1 e C2 para entregar apenas Componentes (C3) da aplicação principal de gestão de ordens de serviço.
+Entregue SOMENTE a visão solicitada em cada turno.
+
+[REGRAS_C4_E_CONCISAO]
+- Leitura rápida (padrão C4): cada elemento (Person, System, System_Ext, Container, ContainerDb, Component) deve ter UMA única frase curta e direta (máximo de 18 palavras, sem ponto-e-vírgula) sobre sua responsabilidade arquitetural principal. Não liste campos de banco, filtros de tela ou tabelas de estados dentro das caixas.
+- Relações (Rel): use rótulos curtos (máximo de 10 palavras) indicando a ação realizada ou a informação trocada.
+- Essência preservada: os diagramas devem deixar claro quem executa cada ação, onde os dados ficam armazenados, quais são as fronteiras e de que elementos cada fluxo depende.
+- Escopo estrito de cada nível:
+  * C1 (Contexto): apenas pessoas, o sistema único em escopo e sistemas externos. Aplicações internas separadas pertencem ao sistema e NÃO devem virar outro System no C1.
+  * C2 (Contêineres): um System_Boundary (com o mesmo alias do System de C1) contendo as aplicações e armazenamentos internos; pessoas e sistemas externos idênticos ao C1 fora da fronteira.
+  * C3 (Componentes): exatamente UM único Container_Boundary, exclusivamente para a aplicação principal de gestão de ordens de serviço (mesmo alias do C2). Demais contêineres internos (aplicações separadas, processadores, bancos) e sistemas externos aparecem fora dessa fronteira apenas como elementos de apoio, sem detalhar seus componentes internos.
+- Premissas: modele somente o escopo solicitado. Use comentários PlantUML (') apenas para premissas arquiteturais indispensáveis não explicitadas nos requisitos (no máximo 3 comentários curtos por visão; não repita o enunciado).
+- Idioma e tecnologia: use português em nomes e descrições. Quando linguagem, framework, banco ou protocolo não forem definidos, preencha o campo de tecnologia com "Não especificada".
+- Aliases: únicos em ASCII (minúsculas, números e sublinhado, iniciando por letra). Reutilize o mesmo alias para a mesma identidade entre C1, C2 e C3 e preserve-o entre etapas.
+- Isolamento: não faça perguntas, não exponha raciocínio e não consulte ferramentas externas.
+
+[NOTACAO_PLANTUML]
+Cada resposta deve conter um bloco completo (@startuml ... @enduml) com LAYOUT_LEFT_RIGHT() uma única vez e apenas o include do nível solicitado:
+- C1: @startuml contexto | !include <C4/C4_Context>
+- C2: @startuml containers | !include <C4/C4_Container>
+- C3: @startuml componentes | !include <C4/C4_Component>
+
+Macros permitidas:
+Person(alias, "Nome", "Descrição")
+System(alias, "Nome", "Descrição")
+System_Ext(alias, "Nome", "Descrição")
+System_Boundary(alias, "Nome") { declarações internas }
+Container(alias, "Nome", "Tecnologia", "Descrição")
+ContainerDb(alias, "Nome", "Tecnologia", "Descrição")
+Container_Boundary(alias, "Nome") { declarações internas }
+Component(alias, "Nome", "Tecnologia", "Descrição")
+Rel(origem, destino, "Finalidade", "Tecnologia")
+
+O texto "declarações internas" indica apenas onde inserir os elementos e não deve aparecer na resposta. Não use temas, includes adicionais, macros próprias ou personalização visual.
+
+[CONTRATO_DE_SAIDA_DO_TURNO]
+Retorne exclusivamente UM bloco Markdown plantuml completo com a visão C1 (@startuml contexto até @enduml), sem texto fora do bloco.
+
+[SOLICITACAO]
+Inicie a arquitetura do Sistema de Gestão de Ordens de Serviço em Campo produzindo agora APENAS a visão de Contexto (C1) a partir dos requisitos abaixo.
+
+[REQUISITOS_DA_ETAPA]
+## Contexto e usuários
+
+Uma pequena empresa de manutenção predial precisa organizar seus chamados técnicos em um sistema web. O coordenador cadastra e acompanha todas as ordens de serviço, atribui responsáveis e controla a operação. O técnico consulta somente as ordens atribuídas a ele e registra o início e a conclusão do atendimento. Ambos se autenticam por um mecanismo interno ao sistema. Solicitantes dos chamados são apenas dados da ordem e não acessam a aplicação.
+
+## Dados mantidos
+
+De cada usuário, manter identificador, nome, login, papel e indicação de ativo. De cada ordem de serviço, manter identificador, número único, descrição do problema, nome do solicitante, endereço textual do local de atendimento, técnico responsável quando houver, situação, datas de abertura e atualização e data de conclusão quando aplicável.
+
+Uma ordem tem no máximo um técnico responsável por vez. Um técnico pode ter várias ordens atribuídas. Dados e registros necessários à operação devem permanecer disponíveis para consulta.
+
+## Operações e regras
+
+O coordenador cadastra ordens, consulta a listagem e a filtra por situação e técnico. Pode editar os dados e atribuir ou substituir um técnico ativo enquanto a ordem estiver ABERTA ou ATRIBUIDA. O número da ordem deve ser único.
+
+Uma nova ordem sem responsável está ABERTA e passa a ATRIBUIDA quando recebe um técnico. Somente o responsável pode iniciar o atendimento, passando de ATRIBUIDA para EM_ATENDIMENTO, e concluí-lo, passando de EM_ATENDIMENTO para CONCLUIDA. A conclusão registra sua data e hora.
+
+O coordenador pode cancelar uma ordem em ABERTA, ATRIBUIDA ou EM_ATENDIMENTO, passando-a a CANCELADA. CONCLUIDA e CANCELADA são situações terminais: não permitem reabertura, exclusão ou edição dos seus dados operacionais. Endereço do local e responsável não podem ser alterados depois do início do atendimento.
+
+O coordenador dispõe de um painel com as quantidades atuais de ordens por situação. Esse painel resume a operação corrente; a listagem e seus filtros fazem parte das consultas do dia a dia.
+
+## Escopo inicial
+
+A aplicação principal de gestão de ordens de serviço é web, com páginas renderizadas no servidor e autenticação interna. Apresentação e regras de negócio das ordens pertencem à mesma aplicação. Os dois papéis acessam essa interface pelo navegador, sem frontend independente ou aplicativo móvel dedicado. Os dados de usuários e ordens são mantidos em um banco relacional sob responsabilidade dessa aplicação. Não são prescritos linguagem, framework, produto de banco ou protocolo.
+
+A solução inicial se limita à aplicação principal de gestão e ao seu banco, sem serviços separados ou integrações com outros sistemas.

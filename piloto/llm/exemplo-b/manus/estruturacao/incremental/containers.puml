@@ -1,0 +1,26 @@
+@startuml containers
+!include <C4/C4_Container>
+LAYOUT_LEFT_RIGHT()
+
+Person(operador, "Operador", "Registra movimentações e contagens físicas; envia e consulta lotes de inventário; consulta saldo, extrato e divergências.")
+Person(supervisor, "Supervisor", "Mantém cadastros e saldos mínimos; consulta reposição e decide sobre ajustes de divergências.")
+System_Ext(producao_externa, "Aplicação de Produção", "Aplicação externa existente que informa apontamentos identificados de materiais consumidos.")
+
+System_Boundary(sistema_estoque, "Sistema de Gestão de Estoque Industrial") {
+    Container(app_estoque, "Aplicação de Gestão de Estoque", "Não especificada", "Aplicação web monolítica responsável por cadastros, movimentações e saldo oficial; mantém consultas de estoque e os caminhos não desativados.")
+    Container(processador_lotes, "Processador de Lotes Anteriores", "Não especificada", "Conclui exclusivamente o processamento dos lotes aceitos antes da desativação dos fluxos antigos.")
+    ContainerDb(banco_estoque, "Banco de Dados de Estoque", "Não especificada", "Armazena materiais, depósitos, movimentações, saldos oficiais, saldos mínimos e registros históricos dos lotes e revisões anteriores.")
+    Container(app_inventario, "Aplicação de Inventário", "Não especificada", "Aplicação interna independente que recebe e processa novos lotes, permite consultas e revisa divergências pendentes.")
+    ContainerDb(banco_inventario, "Banco de Dados de Inventário", "Não especificada", "Armazena lotes, referências, estados, resultados, divergências e decisões de revisão, incluindo dados históricos sincronizados.")
+}
+
+Rel(operador, app_estoque, "Registra movimentações e contagens físicas; consulta saldo, extrato e reposição", "Não especificada")
+Rel(supervisor, app_estoque, "Mantém cadastros e consulta reposição", "Não especificada")
+Rel(operador, app_inventario, "Envia e consulta lotes, inclusive lotes anteriores à transição", "Não especificada")
+Rel(supervisor, app_inventario, "Consulta divergências e decide sobre ajustes pendentes", "Não especificada")
+Rel(producao_externa, app_estoque, "Envia apontamentos identificados de consumo e recebe referência da movimentação", "Não especificada")
+Rel(app_estoque, banco_estoque, "Consulta e persiste cadastros, movimentações, saldos e registros históricos", "Não especificada")
+Rel(processador_lotes, banco_estoque, "Obtém lotes aceitos antes da desativação e persiste a conclusão de seu processamento", "Não especificada")
+Rel(app_inventario, banco_inventario, "Persiste novos lotes, resultados, decisões e informações históricas sincronizadas", "Não especificada")
+Rel(app_inventario, app_estoque, "Consulta saldos oficiais, sincroniza lotes históricos e encaminha autorizações de ajuste", "Não especificada")
+@enduml

@@ -1,0 +1,13 @@
+@startuml contexto
+!include <C4/C4_Context>
+LAYOUT_LEFT_RIGHT()
+
+Person(coord, "Coordenador", "Cadastra, atribui e acompanha todas as ordens de serviço")
+Person(tec, "Técnico", "Consulta ordens atribuídas e registra início e conclusão")
+
+System(sgos, "Sistema de Gestão de Ordens de Serviço em Campo", "Organiza chamados técnicos, atribuições e andamento das ordens")
+
+Rel(coord, sgos, "Autentica-se e gerencia ordens de serviço", "HTTPS")
+Rel(tec, sgos, "Autentica-se e atualiza suas ordens atribuídas", "HTTPS")
+
+@enduml

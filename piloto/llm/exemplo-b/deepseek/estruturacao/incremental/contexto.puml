@@ -1,0 +1,24 @@
+@startuml contexto
+!include <C4/C4_Context>
+LAYOUT_LEFT_RIGHT()
+
+title Sistema de Gestão de Estoque Industrial - Contexto
+
+Person(operador, "Operador", "Registra movimentações de entrada e saída na aplicação de estoque, envia e consulta lotes de contagens na aplicação de inventário e consulta extratos e divergências.")
+Person(supervisor, "Supervisor", "Mantém cadastros de materiais e depósitos, define saldos mínimos, consulta o painel de reposição na aplicação de estoque e revisa divergências de inventário na aplicação de inventário, autorizando ou rejeitando ajustes.")
+
+System_Boundary(sistema_estoque, "Sistema de Gestão de Estoque Industrial") {
+  System(gestao_estoque, "Sistema de Gestão de Estoque", "Responsável pelas movimentações, pelo saldo oficial, pelos cadastros, pelo extrato e pela consulta de reposição; recebe autorizações de ajuste da aplicação de inventário e mantém os lotes aceitos antes da mudança consultáveis por meio da aplicação de inventário; os caminhos antigos de envio e aprovação de inventários foram desativados.")
+  System(inventario, "Aplicação de Inventário", "Aplicação interna com execução independente que recebe novos lotes de contagens, conclui o processamento dos lotes aceitos antes da mudança, permite consultar seu processamento e oferece a revisão das divergências; encaminha autorizações de ajuste à gestão de estoque.")
+}
+
+System_Ext(producao, "Aplicação de Produção", "Sistema externo já existente que informa ao estoque os materiais consumidos por meio de apontamentos com identificação única, material, depósito e quantidade consumida.")
+
+Rel(operador, gestao_estoque, "Registra movimentações e consulta extratos e divergências", "HTTPS")
+Rel(supervisor, gestao_estoque, "Mantém cadastros, define saldos mínimos e consulta reposição", "HTTPS")
+Rel(operador, inventario, "Envia e consulta lotes de contagens, incluindo os aceitos antes da mudança", "HTTPS")
+Rel(supervisor, inventario, "Consulta divergências e decide autorizar ou rejeitar ajustes", "HTTPS")
+Rel(inventario, gestao_estoque, "Envia autorizações de ajuste para registro das movimentações de correção", "Não especificada")
+Rel(producao, gestao_estoque, "Envia apontamentos de consumo e recebe referência da movimentação", "Não especificada")
+
+@enduml

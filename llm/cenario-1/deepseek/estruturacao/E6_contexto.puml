@@ -1,0 +1,13 @@
+@startuml contexto
+!include <C4/C4_Context>
+LAYOUT_LEFT_RIGHT()
+
+Person(coord, "Coordenador", "Cadastra, atribui, acompanha ordens e consulta relatórios operacionais")
+Person(tec, "Técnico", "Consulta ordens atribuídas e registra checkpoints de atendimento")
+
+System(sgos, "Sistema de Gestão de Ordens de Serviço em Campo", "Organiza chamados, atribuições, checkpoints de atendimento e relatórios da operação")
+
+Rel(coord, sgos, "Autentica-se, gerencia ordens e consulta relatórios", "HTTPS")
+Rel(tec, sgos, "Autentica-se, atualiza ordens e registra checkpoints", "HTTPS")
+
+@enduml

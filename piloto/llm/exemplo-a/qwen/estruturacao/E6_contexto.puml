@@ -1,0 +1,23 @@
+@startuml contexto
+!include <C4/C4_Context>
+LAYOUT_LEFT_RIGHT()
+
+' Premissa: destinatários são apenas dados da entrega e não acessam a aplicação, por isso não são modelados como pessoas.
+' Premissa: não há provedor de identidade externo; a autenticação permanece interna ao sistema.
+' Premissa: protocolo de acesso pelo navegador não foi definido, portanto a tecnologia das comunicações permanece "Não especificada".
+' Evolução: o acompanhamento passa a ser feito por confirmações manuais do entregador responsável (coleta, chegada ao destino e entrega concluída), com autor e horário; a coleta corresponde ao início do transporte e a entrega concluída ao encerramento, e a chegada é opcional.
+' Evolução: foram retiradas a coleta de coordenadas, o uso de mapas e de serviços geográficos e, com isso, o provedor externo fictício; o sistema não possui mais sistemas externos no escopo, e o indicador de proximidade do destino deixa de existir por depender de informação geográfica.
+' Premissa: a falta de atualização passa a considerar o tempo desde a última confirmação, mantendo o limiar de dez minutos, e a chegada ao destino só é conhecida quando registrada pelo entregador; os registros de acompanhamento anteriores permanecem consultáveis como histórico, sem novo armazenamento de coordenadas.
+' Premissa: a aplicação de gestão coordena as confirmações com as operações da entrega e suas transições; antes de aceitar qualquer confirmação, inclusive a chegada opcional, verifica o papel de entregador e se ele é o responsável pela entrega.
+' Premissa: a chegada ao destino é aceita apenas durante o transporte e não altera a situação da entrega; o operador não registra confirmações e mantém cadastro, edição, atribuição, cancelamento, consultas, ocorrências e relatórios.
+' Premissa: ocorrências continuam informativas, não alteram a situação, podem ser registradas após o encerramento e guardam cópia imutável do contexto de acompanhamento disponível com seu horário de referência; os indicadores do painel e dos relatórios não acionam transições automáticas.
+
+Person(operador, "Operador", "Cadastra e acompanha todas as entregas, atribui ou substitui responsáveis, cancela entregas, usa a listagem com filtros e o painel diário com indicadores de falta de atualização e de chegada registrada, acompanha a última confirmação do entregador com autor e horário e o histórico da entrega, registra e consulta ocorrências de qualquer entrega, consulta a entrega em ordem cronológica e consulta relatórios por período de criação.")
+Person(entregador, "Entregador", "Consulta somente as entregas que lhe estão atribuídas e registra, como responsável, as confirmações manuais de coleta (início do transporte), chegada ao destino (opcional) e entrega concluída (encerramento), com autor e horário; registra e consulta ocorrências apenas das suas entregas, inclusive após o encerramento.")
+
+System(sistema_gestao_entregas, "Sistema de Gestão de Entregas", "Sistema web da operação com autenticação interna que organiza entregas locais, atribuições, situações, listagem com filtros, painel diário com indicadores informativos, acompanhamento por confirmações manuais do entregador com histórico consultável, ocorrências informativas com consulta cronológica e relatórios por período de criação processados em aplicação separada a partir dos dados fornecidos pela gestão.")
+
+Rel(operador, sistema_gestao_entregas, "Autentica-se e usa cadastro, edição, atribuição, cancelamento, listagem com filtros, painel diário com indicadores, consulta das confirmações e do histórico da entrega, ocorrências de qualquer entrega, consulta cronológica e relatórios por período de criação com filtros opcionais", "Não especificada")
+Rel(entregador, sistema_gestao_entregas, "Autentica-se, consulta as entregas atribuídas a si e registra as confirmações de coleta, chegada ao destino e entrega concluída, com autor e horário, além de registrar e consultar ocorrências somente das suas entregas", "Não especificada")
+
+@enduml

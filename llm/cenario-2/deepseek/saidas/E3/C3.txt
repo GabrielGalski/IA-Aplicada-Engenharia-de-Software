@@ -1,0 +1,46 @@
+@startuml componentes
+!include <C4/C4_Component>
+LAYOUT_LEFT_RIGHT()
+
+Person(operador, "Operador de Armazém", "Registra movimentações, envia lotes de conferência e consulta saldos e resultados.")
+Person(supervisor, "Supervisor", "Mantém cadastros, define saldos mínimos e consulta painel de reposição.")
+
+Container_Boundary(app_web, "Aplicação Web de Gestão de Centro de Distribuição") {
+  Component(ui_operacao, "Interface de Operação de Armazém", "Não especificada", "Permite registrar movimentações, enviar lotes e consultar saldos e resultados.")
+  Component(gestor_movimentacoes, "Gestor de Movimentações", "Não especificada", "Valida e registra entradas e saídas atualizando o saldo oficial.")
+  Component(gestor_conferencia, "Gestor de Conferência Física", "Não especificada", "Compara quantidade conferida com o saldo oficial e registra divergências.")
+  Component(gestor_lotes, "Gestor de Lotes de Conferência", "Não especificada", "Aceita lotes, atribui identificação e disponibiliza estado e resultados.")
+  Component(gestor_cadastros, "Gestor de Cadastros", "Não especificada", "Mantém mercadorias, setores e saldos mínimos por setor.")
+  Component(servico_saldo, "Serviço de Saldo Oficial", "Não especificada", "Calcula e fornece o saldo consistente por mercadoria e setor.")
+  Component(painel_reposicao, "Painel de Reposição", "Não especificada", "Identifica itens abaixo do mínimo e a quantidade faltante.")
+  Component(controle_acesso, "Controle de Acesso", "Não especificada", "Autentica usuários e aplica papéis de operador e supervisor.")
+}
+
+Container(processador_lotes, "Processador de Lotes de Conferência", "Não especificada", "Processa lotes aceitos de forma independente e registra estado e resultados.")
+Container(api_integracao, "API de Integração com E-commerce", "Não especificada", "Recebe notificações de expedição e devolve referência da movimentação registrada.")
+ContainerDb(bd_relacional, "Banco de Dados Relacional", "Não especificada", "Armazena movimentações, conferências, lotes, saldos oficiais, cadastros e parâmetros.")
+System_Ext(ecommerce, "Plataforma de E-commerce", "Notifica mercadorias expedidas em pedidos e recebe referência da movimentação registrada.")
+
+Rel(operador, ui_operacao, "Registra movimentações, envia lotes e consulta resultados", "HTTPS")
+Rel(supervisor, ui_operacao, "Mantém cadastros e consulta painel", "HTTPS")
+Rel(ui_operacao, controle_acesso, "Valida usuário e papel", "Não especificada")
+Rel(ui_operacao, gestor_movimentacoes, "Solicita registro de movimentações", "Não especificada")
+Rel(ui_operacao, gestor_conferencia, "Solicita conferência física avulsa", "Não especificada")
+Rel(ui_operacao, gestor_lotes, "Envia lotes e consulta estado e resultados", "Não especificada")
+Rel(ui_operacao, gestor_cadastros, "Solicita manutenção de cadastros", "Não especificada")
+Rel(ui_operacao, painel_reposicao, "Solicita itens em reposição", "Não especificada")
+Rel(gestor_movimentacoes, servico_saldo, "Atualiza saldo após movimentação", "Não especificada")
+Rel(gestor_movimentacoes, bd_relacional, "Persiste movimentações registradas", "Não especificada")
+Rel(gestor_conferencia, servico_saldo, "Obtém saldo oficial de referência", "Não especificada")
+Rel(gestor_conferencia, bd_relacional, "Persiste conferências e divergências", "Não especificada")
+Rel(gestor_lotes, bd_relacional, "Persiste lotes aceitos e identificação", "Não especificada")
+Rel(gestor_lotes, processador_lotes, "Solicita processamento de lote aceito", "Não especificada")
+Rel(processador_lotes, bd_relacional, "Lê lotes e grava estado e resultados", "Não especificada")
+Rel(gestor_cadastros, bd_relacional, "Persiste mercadorias, setores e mínimos", "Não especificada")
+Rel(servico_saldo, bd_relacional, "Lê e grava saldo oficial", "Não especificada")
+Rel(painel_reposicao, servico_saldo, "Consulta saldos abaixo do mínimo", "Não especificada")
+Rel(api_integracao, ecommerce, "Devolve referência da movimentação registrada", "Não especificada")
+Rel(api_integracao, gestor_movimentacoes, "Solicita registro de saída por expedição", "Não especificada")
+Rel(api_integracao, bd_relacional, "Consulta movimentação original por pedido", "Não especificada")
+
+@enduml

@@ -1,0 +1,17 @@
+@startuml contexto
+!include <C4/C4_Context>
+
+LAYOUT_LEFT_RIGHT()
+
+Person(coordenador, "Coordenador", "Cadastra ordens e consulta relatórios operacionais")
+Person(tecnico, "Técnico", "Registra checkpoints e acompanha ordens atribuídas")
+
+System(sistema_gestao_os, "Sistema de Gestão de OS", "Gerencia ordens de serviço e autenticação interna")
+System_Ext(aplicacao_relatorios, "Aplicação de Relatórios", "Processa dados e gera relatórios analíticos")
+
+Rel(coordenador, sistema_gestao_os, "Gerencia ordens e monitora painel")
+Rel(coordenador, aplicacao_relatorios, "Consulta relatórios analíticos detalhados")
+Rel(tecnico, sistema_gestao_os, "Registra checkpoints e atualiza status")
+Rel(aplicacao_relatorios, sistema_gestao_os, "Solicita dados para processamento de relatórios")
+
+@enduml

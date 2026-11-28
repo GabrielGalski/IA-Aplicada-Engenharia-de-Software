@@ -1,0 +1,8 @@
+[ETAPA E2 — TURNO 2 DE 3: C2 - CONTÊINERES]
+Com base nos requisitos desta etapa já informados e mantendo estrita consistência de fronteira, atores, sistemas externos e aliases com o diagrama de Contexto (C1) que você acabou de gerar, produza agora APENAS a visão de Contêineres (C2).
+
+Lembretes obrigatórios:
+- Use System_Boundary com o mesmo alias do System do C1 para englobar todas as aplicações e armazenamentos internos do sistema.
+- Mantenha fora da fronteira apenas as pessoas e os sistemas externos (System_Ext) presentes no C1.
+- Mantenha leitura rápida: 1 frase curta (máximo de 18 palavras, sem ponto-e-vírgula) por elemento e rótulo curto (máximo de 10 palavras) por relação, deixando claro quem executa, onde os dados ficam e quais são as dependências.
+- Retorne exclusivamente UM bloco Markdown plantuml completo (@startuml containers até @enduml, com !include <C4/C4_Container> e LAYOUT_LEFT_RIGHT()), sem texto fora do bloco.

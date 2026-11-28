@@ -1,0 +1,34 @@
+@startuml containers
+!include <C4/C4_Container>
+LAYOUT_LEFT_RIGHT()
+
+title Sistema de Gestão de Estoque Industrial - Contêineres
+
+Person(operador, "Operador", "Registra movimentações de entrada e saída na aplicação de estoque, envia e consulta lotes de contagens na aplicação de inventário e consulta extratos e divergências.")
+Person(supervisor, "Supervisor", "Mantém cadastros de materiais e depósitos, define saldos mínimos, consulta o painel de reposição na aplicação de estoque e revisa divergências de inventário na aplicação de inventário, autorizando ou rejeitando ajustes.")
+
+System_Ext(producao, "Aplicação de Produção", "Sistema externo já existente que informa ao estoque os materiais consumidos por meio de apontamentos com identificação única, material, depósito e quantidade consumida.")
+
+System_Boundary(sistema_estoque, "Sistema de Gestão de Estoque Industrial") {
+  Container(aplicacao_web, "Aplicação Web Monolítica de Gestão de Estoque", "Não especificada", "Reúne interface e regras de estoque; registra movimentações, calcula e mantém o saldo oficial, registra movimentações de correção autorizadas, expõe consultas de extrato, divergências e reposição e controla acesso por usuário e papel; os caminhos antigos de envio de lotes e de aprovação de inventários foram desativados, mantendo os lotes aceitos antes da mudança consultáveis pela aplicação de inventário.")
+  ContainerDb(banco_relacional, "Banco de Dados Relacional de Estoque", "Não especificada", "Armazena materiais, depósitos, saldos mínimos, movimentações, saldo oficial, contagens físicas, divergências de contagem, revisões de divergência com decisão, supervisor responsável e horário, referências aos lotes aceitos antes da mudança, apontamentos de produção com identificação única e referência à movimentação, usuários, papéis e registros de auditoria dos lançamentos.")
+  Container(aplicacao_inventario, "Aplicação de Inventário", "Não especificada", "Aplicação interna com execução independente que recebe novos lotes de contagens, conclui o processamento dos lotes aceitos antes da mudança, permite consultar o processamento e oferece a revisão de divergências; somente o supervisor decide sobre ajustes e as autorizações são encaminhadas à gestão de estoque.")
+  Container(processador_lotes_inventario, "Processador de Lotes da Aplicação de Inventário", "Não especificada", "Executa de forma independente o processamento dos lotes de contagens recebidos pela aplicação de inventário, incluindo os aceitos antes da mudança, mantendo a execução após o encerramento da sessão do operador e registrando estado e resultados por identificação do lote.")
+  ContainerDb(banco_inventario, "Banco de Dados da Aplicação de Inventário", "Não especificada", "Armazena lotes de contagens recebidos pela aplicação de inventário, incluindo os aceitos antes da mudança, seu estado de processamento, resultados, divergências e decisões de revisão.")
+}
+
+Rel(operador, aplicacao_web, "Registra movimentações e consulta extratos e divergências", "HTTPS")
+Rel(supervisor, aplicacao_web, "Mantém cadastros, define saldos mínimos e consulta painel de reposição", "HTTPS")
+Rel(operador, aplicacao_inventario, "Envia e consulta lotes de contagens, incluindo os aceitos antes da mudança", "HTTPS")
+Rel(supervisor, aplicacao_inventario, "Consulta divergências e decide autorizar ou rejeitar ajustes", "HTTPS")
+Rel(producao, aplicacao_web, "Envia apontamentos de consumo e recebe referência da movimentação", "Não especificada")
+
+Rel(aplicacao_web, banco_relacional, "Lê e grava cadastros, movimentações, saldo oficial, contagens, divergências, revisões, referências a lotes, apontamentos, usuários e papéis", "Não especificada")
+
+Rel(aplicacao_inventario, processador_lotes_inventario, "Solicita o processamento independente do lote recebido ou aceito antes da mudança", "Não especificada")
+Rel(aplicacao_inventario, banco_inventario, "Lê e grava lotes, estado de processamento, resultados, divergências e decisões de revisão", "Não especificada")
+Rel(processador_lotes_inventario, banco_inventario, "Lê itens do lote e grava estado, resultados e divergências", "Não especificada")
+Rel(processador_lotes_inventario, banco_relacional, "Obtém cadastros de materiais e depósitos e o saldo oficial de referência", "Não especificada")
+Rel(aplicacao_inventario, aplicacao_web, "Envia autorizações de ajuste para registro das movimentações de correção", "Não especificada")
+
+@enduml

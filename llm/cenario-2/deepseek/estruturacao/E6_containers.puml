@@ -1,0 +1,31 @@
+@startuml containers
+!include <C4/C4_Container>
+LAYOUT_LEFT_RIGHT()
+
+Person(operador, "Operador de Armazém", "Registra movimentações, envia e consulta lotes de conferência e consulta saldos.")
+Person(supervisor, "Supervisor", "Revisa divergências, mantém cadastros, define mínimos e consulta painel de reposição.")
+
+System_Boundary(sgcd, "Sistema de Gestão de Centro de Distribuição") {
+  Container(app_web, "Aplicação Web de Gestão de Centro de Distribuição", "Não especificada", "Reúne interface e regras de movimentação, saldo oficial e reposição.")
+  Container(app_conferencia, "Aplicação de Conferência e Inventário", "Não especificada", "Recebe e processa lotes de conferência e apoia a revisão de divergências.")
+  Container(processador_lotes, "Processador de Lotes de Conferência", "Não especificada", "Conclui lotes aceitos antes da mudança e registra estado e resultados.")
+  Container(api_integracao, "API de Integração com E-commerce", "Não especificada", "Recebe notificações de expedição e devolve referência da movimentação registrada.")
+  ContainerDb(bd_relacional, "Banco de Dados Relacional", "Não especificada", "Armazena movimentações, conferências, divergências, revisões, lotes e saldos oficiais.")
+}
+
+System_Ext(ecommerce, "Plataforma de E-commerce", "Notifica mercadorias expedidas em pedidos e recebe referência da movimentação registrada.")
+
+Rel(operador, app_conferencia, "Envia e consulta lotes de conferência", "HTTPS")
+Rel(supervisor, app_conferencia, "Revisa divergências de conferência", "HTTPS")
+Rel(operador, app_web, "Registra movimentações e consulta saldos e extratos", "HTTPS")
+Rel(supervisor, app_web, "Mantém cadastros e consulta painel de reposição", "HTTPS")
+Rel(app_conferencia, bd_relacional, "Lê e grava lotes, divergências e revisões", "Não especificada")
+Rel(app_conferencia, processador_lotes, "Solicita conclusão de lotes antigos", "Não especificada")
+Rel(app_conferencia, app_web, "Envia autorizações de ajuste ao saldo oficial", "Não especificada")
+Rel(processador_lotes, bd_relacional, "Lê lotes e grava estado e resultados", "Não especificada")
+Rel(app_web, bd_relacional, "Lê e grava dados operacionais e saldo oficial", "Não especificada")
+Rel(ecommerce, api_integracao, "Notifica baixas de pedidos expedidos", "Não especificada")
+Rel(api_integracao, ecommerce, "Devolve referência da movimentação registrada", "Não especificada")
+Rel(api_integracao, app_web, "Solicita registro de saída por expedição", "Não especificada")
+
+@enduml

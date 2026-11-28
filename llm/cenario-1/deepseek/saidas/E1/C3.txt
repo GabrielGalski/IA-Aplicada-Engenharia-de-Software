@@ -1,0 +1,29 @@
+@startuml componentes
+!include <C4/C4_Component>
+LAYOUT_LEFT_RIGHT()
+
+Person(coord, "Coordenador", "Cadastra, atribui, acompanha ordens e consulta relatórios operacionais")
+Person(tec, "Técnico", "Consulta ordens atribuídas e registra início e conclusão")
+
+Container_Boundary(webapp, "Aplicação Web de Gestão de Ordens") {
+  Component(auth, "Autenticação Interna", "Não especificada", "Valida credenciais e identifica papel do usuário")
+  Component(ordens, "Gestão de Ordens de Serviço", "Não especificada", "Cadastra, edita, atribui e aplica regras de situação das ordens")
+  Component(consultas, "Consultas e Painel", "Não especificada", "Lista ordens com filtros e resume quantidades por situação")
+  Component(relatorios, "Relatórios Operacionais", "Não especificada", "Consulta ordens por período com filtros e agrega quantidades")
+  Component(ui, "Interface Web Renderizada", "Não especificada", "Renderiza páginas no servidor para coordenador e técnico")
+}
+
+ContainerDb(db, "Banco de Dados Relacional", "Não especificada", "Armazena usuários e ordens de serviço de forma persistente")
+
+Rel(coord, ui, "Acessa coordenação, ordens e relatórios pelo navegador", "HTTPS")
+Rel(tec, ui, "Acessa funcionalidades do técnico pelo navegador", "HTTPS")
+Rel(ui, auth, "Solicita autenticação e identifica papel", "Não especificada")
+Rel(ui, ordens, "Envia comandos de cadastro, atribuição e situação", "Não especificada")
+Rel(ui, consultas, "Solicita listagens, filtros e painel", "Não especificada")
+Rel(ui, relatorios, "Solicita relatórios por período e filtros", "Não especificada")
+Rel(ordens, auth, "Verifica papel e permissões do usuário", "Não especificada")
+Rel(ordens, db, "Lê e grava ordens e usuários", "Não especificada")
+Rel(consultas, db, "Lê ordens para listagens e painel", "Não especificada")
+Rel(relatorios, db, "Lê ordens por período para relatórios", "Não especificada")
+
+@enduml

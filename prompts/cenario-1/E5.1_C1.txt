@@ -1,0 +1,17 @@
+[ETAPA E5 — TURNO 1 DE 3: C1 - CONTEXTO]
+Evolua a arquitetura que você já produziu para atender aos requisitos abaixo, preservando o comportamento, as regras e as partes não alteradas.
+
+Produza agora APENAS a visão de Contexto (C1) atualizada:
+- Mantenha as regras de concisão: 1 frase curta (máximo de 18 palavras, sem ponto-e-vírgula) por elemento e rótulo curto (máximo de 10 palavras) por relação, preservando aliases e tecnologia "Não especificada" quando não definida.
+- Mostre apenas pessoas, o sistema único em escopo e sistemas externos. Aplicações internas separadas pertencem ao sistema e NÃO devem virar outro System no C1.
+- Se a mudança desta etapa for apenas interna ao sistema (sem alterar atores ou sistemas externos), mantenha a estrutura de C1 estável, ajustando a frase curta apenas se a responsabilidade geral mudar, e retorne o diagrama C1 completo mesmo assim.
+- Retorne exclusivamente UM bloco Markdown plantuml completo (@startuml contexto até @enduml, com !include <C4/C4_Context> e LAYOUT_LEFT_RIGHT()), sem texto fora do bloco.
+
+[REQUISITOS_DA_ETAPA]
+## Relatórios para análise da operação
+
+Os relatórios por período devem voltar com os mesmos filtros e resultados solicitados anteriormente.
+
+Cada linha do relatório também apresenta um resumo das anotações, a última informação de acompanhamento disponível com seu horário, o tempo desde essa atualização e os indicadores da supervisão da ordem. Informações ausentes devem ser identificadas como indisponíveis.
+
+O processamento dos relatórios faz parte deste sistema, mas será executado em uma aplicação separada, mantida independentemente da gestão de ordens de serviço. O coordenador continua utilizando a interface atual. A aplicação principal fornece os dados necessários a cada solicitação; a aplicação de relatórios processa e devolve os resultados, sem acesso direto ao banco operacional e sem cadastro próprio de ordens.

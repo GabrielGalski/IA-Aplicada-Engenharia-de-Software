@@ -1,0 +1,15 @@
+@startuml contexto
+!include <C4/C4_Context>
+LAYOUT_LEFT_RIGHT()
+
+Person(operador, "Operador de armazém", "Registra movimentações e conferências e consulta saldos, divergências e resultados de lotes.")
+Person(supervisor, "Supervisor", "Mantém cadastros e saldos mínimos e consulta necessidades de reposição.")
+
+System(sistema_cd, "Sistema de Gestão de Centro de Distribuição", "Registra movimentações e conferências, processa lotes e baixas de expedição sem duplicar pedidos reenviados.")
+System_Ext(plataforma_ecommerce, "Plataforma externa de e-commerce", "Notifica mercadorias expedidas em pedidos e recebe referências das movimentações registradas.")
+
+Rel(operador, sistema_cd, "Registra operações e consulta lotes", "Não especificada")
+Rel(supervisor, sistema_cd, "Mantém cadastros e consulta reposição", "Não especificada")
+Rel(plataforma_ecommerce, sistema_cd, "Notifica expedições de pedidos", "Não especificada")
+Rel(sistema_cd, plataforma_ecommerce, "Retorna referência da movimentação", "Não especificada")
+@enduml

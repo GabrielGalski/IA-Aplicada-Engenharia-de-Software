@@ -1,0 +1,47 @@
+@startuml componentes
+!include <C4/C4_Component>
+
+LAYOUT_LEFT_RIGHT()
+
+Person(coordenador, "Coordenador", "Cadastra ordens e registra anotações de ocorrência")
+Person(tecnico, "Técnico", "Consulta ordens atribuídas e registra atendimentos")
+
+Container(tracker_service, "Serviço de Rastreamento", "Não especificada", "Processa e armazena posições dos técnicos")
+ContainerDb(banco_dados, "Banco de Dados", "Relacional", "Armazena usuários ordens anotações e localização")
+System_Ext(provedor_geografico, "Provedor Geográfico Externo", "Fornece mapas e conversão de endereços")
+
+Container_Boundary(app_web, "Aplicação Web") {
+    Component(ctrl_auth, "Controlador de Autenticação", "Não especificada", "Valida credenciais e gerencia sessões de acesso")
+    Component(ctrl_os, "Controlador de Ordens", "Não especificada", "Processa cadastro edição e transições de status")
+    Component(ctrl_painel, "Controlador de Painel", "Não especificada", "Exibe quantidades e indicadores de acompanhamento")
+    Component(ctrl_mapa, "Controlador de Mapa", "Não especificada", "Exibe localização do técnico e endereço da ordem")
+    Component(ctrl_anotacoes, "Controlador de Anotações", "Não especificada", "Registra e consulta anotações de ocorrência")
+    Component(svc_regras, "Serviço de Regras de Negócio", "Não especificada", "Aplica validações de estado e permissões de papel")
+    Component(svc_indicadores, "Serviço de Indicadores", "Não especificada", "Calcula proximidade e tempo sem atualização")
+    Component(repo_dados, "Repositório de Dados", "Não especificada", "Abstrai operações de leitura e escrita no banco")
+}
+
+Rel(coordenador, ctrl_auth, "Autentica para acessar o sistema")
+Rel(tecnico, ctrl_auth, "Autentica para acessar o sistema")
+Rel(coordenador, ctrl_os, "Gerencia ordens e consulta listagem")
+Rel(coordenador, ctrl_painel, "Visualiza painel com indicadores de status")
+Rel(coordenador, ctrl_mapa, "Visualiza posição do técnico no mapa")
+Rel(coordenador, ctrl_anotacoes, "Registra e consulta anotações da ordem")
+Rel(tecnico, ctrl_os, "Consulta ordens e registra atendimentos")
+Rel(tecnico, ctrl_anotacoes, "Registra anotações nas ordens atribuídas")
+Rel(ctrl_auth, repo_dados, "Consulta dados de usuário ativo")
+Rel(ctrl_os, svc_regras, "Delega validação de regras operacionais")
+Rel(ctrl_os, repo_dados, "Persiste e recupera dados das ordens")
+Rel(ctrl_painel, repo_dados, "Consulta contagens de ordens por situação")
+Rel(ctrl_painel, svc_indicadores, "Solicita cálculo de indicadores de atendimento")
+Rel(ctrl_mapa, repo_dados, "Consulta endereço da ordem para exibição")
+Rel(ctrl_mapa, provedor_geografico, "Obtém visualização do mapa e geocodificação")
+Rel(ctrl_mapa, tracker_service, "Recupera última posição conhecida do técnico")
+Rel(ctrl_anotacoes, repo_dados, "Persiste e recupera anotações e contexto")
+Rel(ctrl_anotacoes, tracker_service, "Obtém contexto de localização atual se disponível")
+Rel(svc_indicadores, tracker_service, "Obtém timestamp da última posição recebida")
+Rel(svc_indicadores, repo_dados, "Consulta endereço da ordem para cálculo")
+Rel(svc_regras, repo_dados, "Consulta estado atual para validações")
+Rel(repo_dados, banco_dados, "Executa consultas e atualizações SQL")
+
+@enduml

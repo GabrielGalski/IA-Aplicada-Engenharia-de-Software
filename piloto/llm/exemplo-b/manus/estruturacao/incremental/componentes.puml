@@ -1,0 +1,96 @@
+@startuml componentes
+!include <C4/C4_Component>
+LAYOUT_LEFT_RIGHT()
+
+Person(operador, "Operador", "Registra movimentações e contagens físicas; envia e consulta lotes de inventário; consulta saldo, extrato e divergências.")
+Person(supervisor, "Supervisor", "Mantém cadastros e saldos mínimos; consulta reposição e decide sobre ajustes de divergências.")
+System_Ext(producao_externa, "Aplicação de Produção", "Aplicação externa existente que informa apontamentos identificados de materiais consumidos.")
+
+Container_Boundary(app_estoque, "Aplicação de Gestão de Estoque") {
+    Component(interface_web, "Interface Web de Estoque", "Não especificada", "Apresenta operações de estoque, consulta de saldo e extrato, manutenção de cadastros e acompanhamento da reposição; não oferece mais envio de lotes nem aprovação de inventários.")
+    Component(controle_acesso, "Controle de Acesso de Estoque", "Não especificada", "Identifica o usuário e aplica permissões conforme seu papel.")
+    Component(gestao_cadastros, "Gestão de Cadastros", "Não especificada", "Mantém materiais, depósitos e saldo mínimo por material e depósito.")
+    Component(registro_movimentacoes, "Registro de Movimentações", "Não especificada", "Registra entradas, saídas e correções com origem, referência, responsável e horário; evita duplicidade de apontamentos e correções.")
+    Component(gestao_saldos, "Gestão de Saldos", "Não especificada", "Aplica entradas, saídas e correções ao saldo oficial por material e depósito.")
+    Component(consulta_estoque, "Consulta de Estoque", "Não especificada", "Consulta o saldo oficial e gera extratos por material, depósito e período.")
+    Component(painel_reposicao, "Painel de Reposição", "Não especificada", "Identifica saldos abaixo do mínimo e calcula a quantidade faltante para atingi-lo.")
+    Component(contagem_fisica, "Gestão de Contagens Físicas", "Não especificada", "Compara contagens físicas com o saldo oficial de referência e registra divergências sem alterar o saldo oficial.")
+    Component(integracao_producao, "Integração de Apontamentos de Produção", "Não especificada", "Recebe apontamentos identificados de consumo, solicita o registro idempotente da saída e devolve a referência da movimentação.")
+    Component(integracao_inventario, "Integração com Aplicação de Inventário", "Não especificada", "Consulta saldo oficial de referência, fornece acesso somente de leitura aos lotes históricos aceitos e seus resultados, e recebe autorizações pendentes para registrar correções.")
+    Component(persistencia_estoque, "Persistência de Estoque", "Não especificada", "Acessa e persiste dados de estoque, movimentações e registros dos fluxos anteriores.")
+}
+
+Container_Boundary(processador_lotes, "Processador de Lotes Anteriores") {
+    Component(executor_lotes, "Executor de Lotes Anteriores", "Não especificada", "Drena e conclui somente lotes aceitos antes da desativação dos caminhos antigos.")
+    Component(processamento_contagens, "Processamento de Contagens Anteriores", "Não especificada", "Compara contagens com as referências oficiais registradas e conclui a apuração de divergências sem alterar o saldo oficial.")
+    Component(persistencia_lotes, "Persistência de Lotes Anteriores", "Não especificada", "Obtém lotes históricos aceitos e persiste seus estados, divergências e resultados.")
+}
+
+Container_Boundary(app_inventario, "Aplicação de Inventário") {
+    Component(interface_inventario, "Interface de Inventário", "Não especificada", "Permite ao operador enviar e consultar lotes, inclusive os históricos; permite ao supervisor revisar divergências ainda pendentes.")
+    Component(controle_acesso_inventario, "Controle de Acesso de Inventário", "Não especificada", "Identifica operador e supervisor e aplica permissões às funções de inventário.")
+    Component(gestao_lotes_inventario, "Gestão de Lotes de Inventário", "Não especificada", "Recebe e identifica novos lotes e disponibiliza estados e resultados pelo identificador.")
+    Component(executor_lotes_inventario, "Executor Independente de Lotes", "Não especificada", "Processa novos lotes aceitos independentemente da aplicação web de estoque e da sessão do operador.")
+    Component(processamento_contagens_inventario, "Processamento de Contagens", "Não especificada", "Compara quantidades contadas com as referências oficiais do lote e registra divergências e resultados sem alterar o saldo oficial.")
+    Component(revisao_divergencias_inventario, "Revisão de Divergências de Inventário", "Não especificada", "Permite ao supervisor autorizar ou rejeitar divergências pendentes e registra decisão, responsável e horário; não reabre decisões já efetivadas.")
+    Component(sincronizacao_historica, "Sincronização de Inventários Históricos", "Não especificada", "Importa e mantém consultáveis os lotes aceitos antes da transição, seus estados e resultados, e as autorizações já efetivadas.")
+    Component(integracao_estoque, "Integração com Gestão de Estoque", "Não especificada", "Consulta referências oficiais, obtém dados históricos e encaminha somente novas autorizações aprovadas para registro de correção.")
+    Component(persistencia_inventario, "Persistência de Inventário", "Não especificada", "Persiste novos lotes, estados, resultados, divergências, decisões e registros históricos sincronizados.")
+}
+
+ContainerDb(banco_estoque, "Banco de Dados de Estoque", "Não especificada", "Armazena materiais, depósitos, movimentações, saldos oficiais, saldos mínimos e registros históricos dos lotes e revisões anteriores.")
+ContainerDb(banco_inventario, "Banco de Dados de Inventário", "Não especificada", "Armazena lotes, referências, estados, resultados, divergências e decisões de revisão, incluindo dados históricos sincronizados.")
+
+Rel(operador, interface_web, "Registra movimentações e contagens físicas; consulta saldo, extrato e reposição", "Não especificada")
+Rel(supervisor, interface_web, "Mantém cadastros e consulta reposição", "Não especificada")
+Rel(operador, interface_inventario, "Envia e consulta lotes, inclusive lotes históricos", "Não especificada")
+Rel(supervisor, interface_inventario, "Consulta divergências e decide sobre ajustes pendentes", "Não especificada")
+Rel(producao_externa, integracao_producao, "Envia apontamento de consumo e recebe referência da movimentação", "Não especificada")
+Rel(interface_web, controle_acesso, "Solicita identificação e autorização por papel", "Não especificada")
+Rel(interface_web, gestao_cadastros, "Encaminha manutenção de cadastros", "Não especificada")
+Rel(interface_web, registro_movimentacoes, "Encaminha lançamentos de entrada e saída", "Não especificada")
+Rel(interface_web, consulta_estoque, "Solicita saldo oficial e extrato", "Não especificada")
+Rel(interface_web, painel_reposicao, "Solicita itens abaixo do mínimo e quantidades faltantes", "Não especificada")
+Rel(interface_web, contagem_fisica, "Encaminha contagens físicas e solicita registro de divergências", "Não especificada")
+Rel(integracao_producao, registro_movimentacoes, "Solicita saída idempotente com produção como origem e apontamento como referência", "Não especificada")
+Rel(integracao_inventario, gestao_saldos, "Consulta saldo oficial de referência para contagens", "Não especificada")
+Rel(integracao_inventario, persistencia_estoque, "Consulta lotes aceitos, resultados e autorizações históricas em modo somente leitura", "Não especificada")
+Rel(integracao_inventario, registro_movimentacoes, "Encaminha novas correções autorizadas, vinculadas à divergência, para registro idempotente", "Não especificada")
+Rel(registro_movimentacoes, gestao_saldos, "Solicita aplicação de entrada, saída ou correção ao saldo oficial", "Não especificada")
+Rel(gestao_cadastros, persistencia_estoque, "Consulta e persiste materiais, depósitos e saldos mínimos", "Não especificada")
+Rel(registro_movimentacoes, persistencia_estoque, "Consulta referências já processadas e persiste movimentações", "Não especificada")
+Rel(gestao_saldos, persistencia_estoque, "Consulta e atualiza saldos oficiais", "Não especificada")
+Rel(consulta_estoque, persistencia_estoque, "Consulta saldos oficiais e movimentações por filtros", "Não especificada")
+Rel(painel_reposicao, persistencia_estoque, "Consulta saldos oficiais e mínimos por material e depósito", "Não especificada")
+Rel(contagem_fisica, persistencia_estoque, "Consulta referências e persiste contagens e divergências sem alterar o saldo", "Não especificada")
+Rel(executor_lotes, persistencia_lotes, "Obtém lotes aceitos antes da transição e atualiza estados até sua conclusão", "Não especificada")
+Rel(executor_lotes, processamento_contagens, "Encaminha contagens históricas para conclusão do processamento", "Não especificada")
+Rel(processamento_contagens, persistencia_lotes, "Registra divergências e resultados dos lotes anteriores", "Não especificada")
+Rel(persistencia_lotes, banco_estoque, "Consulta e persiste processamento e resultados dos lotes anteriores", "Não especificada")
+Rel(persistencia_estoque, banco_estoque, "Consulta e persiste dados de estoque e histórico", "Não especificada")
+Rel(interface_inventario, controle_acesso_inventario, "Solicita identificação e autorização por papel", "Não especificada")
+Rel(interface_inventario, gestao_lotes_inventario, "Envia novos lotes e consulta estado e resultados", "Não especificada")
+Rel(interface_inventario, revisao_divergencias_inventario, "Solicita consulta e decisão sobre divergências pendentes", "Não especificada")
+Rel(interface_inventario, sincronizacao_historica, "Solicita consulta de lotes, resultados e decisões anteriores", "Não especificada")
+Rel(gestao_lotes_inventario, integracao_estoque, "Solicita referências oficiais para novos lotes", "Não especificada")
+Rel(gestao_lotes_inventario, persistencia_inventario, "Persiste novos lotes aceitos, identificadores e referências oficiais", "Não especificada")
+Rel(executor_lotes_inventario, persistencia_inventario, "Obtém novos lotes aceitos e atualiza seus estados", "Não especificada")
+Rel(executor_lotes_inventario, processamento_contagens_inventario, "Encaminha contagens para processamento independente", "Não especificada")
+Rel(processamento_contagens_inventario, persistencia_inventario, "Registra divergências e resultados dos novos lotes", "Não especificada")
+Rel(revisao_divergencias_inventario, persistencia_inventario, "Consulta divergências pendentes e persiste decisão, supervisor responsável e horário", "Não especificada")
+Rel(revisao_divergencias_inventario, integracao_estoque, "Encaminha novas autorizações aprovadas para registro de correção", "Não especificada")
+Rel(sincronizacao_historica, integracao_estoque, "Obtém lotes antigos concluídos ou em processamento e autorizações já efetivadas", "Não especificada")
+Rel(sincronizacao_historica, persistencia_inventario, "Persiste cópias consultáveis dos lotes, resultados e decisões históricas", "Não especificada")
+Rel(integracao_estoque, integracao_inventario, "Solicita referências oficiais, consulta dados históricos e encaminha novos ajustes autorizados", "Não especificada")
+Rel(persistencia_inventario, banco_inventario, "Consulta e persiste lotes, estados, resultados, divergências, decisões e histórico", "Não especificada")
+
+' Premissa: a origem e o ciclo de vida das credenciais e dos papéis não foram especificados; não se modela provedor externo de identidade.
+' Premissa: a aplicação de estoque permanece responsável pelo saldo oficial; a aplicação de inventário mantém os registros necessários ao processamento e à consulta dos lotes.
+' Premissa: a desativação impede novos envios de lotes e novas aprovações pelos caminhos da aplicação de estoque, mas não interrompe o processamento de lotes aceitos antes da transição.
+' Premissa: o processador anterior opera em modo de drenagem até concluir os lotes previamente aceitos; estados, resultados e decisões são sincronizados para consulta pela aplicação de inventário.
+' Premissa: autorizações efetivadas antes da transição são importadas como decisões concluídas e não geram novas solicitações ou movimentações de ajuste.
+' Premissa: somente divergências ainda pendentes podem originar nova autorização na aplicação de inventário; o estoque valida a autorização e impede aplicação duplicada por divergência.
+' Premissa: a referência de saldo é obtida no aceite do lote e persistida antes do processamento independente.
+' Premissa: ajustes autorizados são aplicados como variação baseada na diferença entre a contagem e o saldo de referência, preservando movimentações posteriores à contagem.
+' Premissa: a gravação da movimentação e a atualização do saldo oficial ocorrem atomicamente; apontamentos de produção e correções por divergência são idempotentes.
+@enduml

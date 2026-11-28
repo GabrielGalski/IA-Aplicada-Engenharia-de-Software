@@ -1,0 +1,89 @@
+@startuml contexto
+!include <C4/C4_Context>
+LAYOUT_LEFT_RIGHT()
+
+Person(pessoa_operador, "Operador", "Administra entregas, consulta listagens e o painel diário, acompanha o histórico, registra ocorrências e solicita relatórios.")
+Person(pessoa_entregador, "Entregador", "Consulta entregas atribuídas, registra confirmações manuais de coleta, chegada e conclusão, e registra ou consulta ocorrências das próprias entregas.")
+
+System(sistema_entregas, "Sistema de Gestão de Entregas", "Sistema web com autenticação interna para administrar entregas, confirmações de acompanhamento, ocorrências e consultas operacionais.")
+System(sistema_relatorios, "Aplicação de Relatórios", "Aplicação independente que processa dados operacionais fornecidos pelo Sistema de Gestão de Entregas e devolve resultados.")
+
+Rel(pessoa_operador, sistema_entregas, "Administra entregas, consulta o painel e históricos, registra ocorrências e solicita relatórios", "Não especificada")
+Rel(pessoa_entregador, sistema_entregas, "Consulta entregas atribuídas e registra confirmações e ocorrências das próprias entregas", "Não especificada")
+Rel(sistema_entregas, sistema_relatorios, "Fornece critérios e dados operacionais por solicitação e recebe os resultados do relatório", "Não especificada")
+@enduml
+
+@startuml containers
+!include <C4/C4_Container>
+LAYOUT_LEFT_RIGHT()
+
+Person(pessoa_operador, "Operador", "Administra entregas, consulta listagens e o painel diário, acompanha o histórico, registra ocorrências e solicita relatórios.")
+Person(pessoa_entregador, "Entregador", "Consulta entregas atribuídas, registra confirmações manuais de coleta, chegada e conclusão, e registra ou consulta ocorrências das próprias entregas.")
+
+System_Boundary(sistema_entregas, "Sistema de Gestão de Entregas") {
+    Container(app_web, "Aplicação web de gestão de entregas", "Páginas renderizadas no servidor; tecnologia não especificada", "Apresenta a interface existente, autentica usuários e coordena as regras de entrega, confirmações, ocorrências, consultas e solicitações de relatórios.")
+    Container(servico_acompanhamento, "Serviço de acompanhamento", "Não especificada", "Executa independentemente da aplicação principal; registra confirmações manuais com autor e horário e disponibiliza o histórico por entrega.")
+    ContainerDb(banco_relacional, "Banco de dados", "Banco de dados relacional; produto não especificado", "Mantém usuários, entregas, ocorrências, confirmações de acompanhamento e o contexto de acompanhamento registrado nas ocorrências.")
+    Container(app_relatorios, "Aplicação de Relatórios", "Aplicação separada; tecnologia não especificada", "Executada e mantida independentemente da aplicação de gestão. Processa os critérios e dados operacionais fornecidos por solicitação e devolve os resultados; não acessa diretamente o banco operacional nem mantém cadastro próprio de entregas.")
+}
+
+Rel(pessoa_operador, app_web, "Usa a interface existente para administrar entregas, consultar o painel e históricos, registrar ocorrências e solicitar relatórios", "Não especificada")
+Rel(pessoa_entregador, app_web, "Usa para consultar entregas atribuídas e registrar confirmações e ocorrências das próprias entregas", "Não especificada")
+Rel(app_web, banco_relacional, "Lê e persiste usuários, entregas e ocorrências e obtém dados para consultas e relatórios", "Não especificada")
+Rel(app_web, servico_acompanhamento, "Registra confirmações após validar o entregador e consulta a última confirmação e o histórico por entrega", "Não especificada")
+Rel(servico_acompanhamento, banco_relacional, "Persiste e consulta confirmações associadas à entrega, ao autor e ao horário", "Não especificada")
+Rel(app_web, app_relatorios, "Envia critérios e dados operacionais preparados por solicitação e recebe os resultados dos relatórios", "Não especificada")
+@enduml
+
+@startuml componentes
+!include <C4/C4_Component>
+LAYOUT_LEFT_RIGHT()
+
+Person(pessoa_operador, "Operador", "Administra entregas, consulta listagens e o painel diário, acompanha o histórico, registra ocorrências e solicita relatórios.")
+Person(pessoa_entregador, "Entregador", "Consulta entregas atribuídas, registra confirmações manuais de coleta, chegada e conclusão, e registra ou consulta ocorrências das próprias entregas.")
+
+Container_Boundary(app_web, "Aplicação web de gestão de entregas") {
+    Component(interface_web, "Interface web", "Não especificada", "Renderiza as páginas no servidor e encaminha solicitações de operadores e entregadores.")
+    Component(autenticacao, "Autenticação e autorização", "Não especificada", "Autentica usuários internamente e verifica papel, estado ativo e, antes de aceitar qualquer confirmação, que o autor é entregador e responsável pela entrega.")
+    Component(gestao_entregas, "Gestão de entregas", "Não especificada", "Aplica as regras de cadastro, edição, atribuição, cancelamento e transições de situação; a coleta inicia o transporte e a confirmação de entrega concluída encerra a entrega.")
+    Component(consultas_operacionais, "Consultas e painel operacional", "Não especificada", "Fornece listagens e filtros por situação e entregador, quantidades atuais por situação e indicadores diários de acompanhamento; não altera automaticamente a situação das entregas.")
+    Component(coordenacao_confirmacoes, "Coordenação de confirmações", "Não especificada", "Orquestra confirmações manuais de coleta, chegada opcional e entrega concluída, validando autorização antes do registro e coordenando as transições correspondentes da entrega.")
+    Component(gestao_ocorrencias, "Gestão de ocorrências", "Não especificada", "Registra e consulta ocorrências com categoria, descrição, autor e data e hora; permite registro após o encerramento, não altera a situação e preserva uma cópia imutável do contexto de acompanhamento disponível e seu horário de referência.")
+    Component(historico_entrega, "Histórico cronológico da entrega", "Não especificada", "Reúne confirmações de acompanhamento e ocorrências da entrega em ordem cronológica.")
+    Component(indicadores_acompanhamento, "Indicadores de acompanhamento", "Não especificada", "Identifica entregas em transporte cuja última confirmação ocorreu há mais de dez minutos; usa o horário da confirmação e não altera o estado da entrega.")
+    Component(orquestracao_relatorios, "Orquestração de relatórios", "Não especificada", "Recebe solicitações por período de criação e filtros opcionais, obtém os dados operacionais necessários, encaminha-os à aplicação separada de relatórios e devolve os resultados.")
+    Component(repositorio_operacional, "Repositório operacional", "Não especificada", "Acessa e persiste dados de usuários, entregas e ocorrências, incluindo o contexto de acompanhamento registrado nas ocorrências.")
+}
+
+Container(servico_acompanhamento, "Serviço de acompanhamento", "Não especificada", "Executa independentemente da aplicação principal; registra confirmações manuais com autor e horário e disponibiliza última confirmação e histórico por entrega.")
+Container(app_relatorios, "Aplicação de Relatórios", "Aplicação separada; tecnologia não especificada", "Processa dados recebidos por solicitação e devolve resultados; não acessa diretamente o banco operacional nem mantém cadastro próprio de entregas.")
+ContainerDb(banco_relacional, "Banco de dados", "Banco de dados relacional; produto não especificado", "Mantém usuários, entregas, ocorrências e confirmações de acompanhamento.")
+
+Rel(pessoa_operador, interface_web, "Acessa a interface para administrar entregas, consultar o painel e históricos, registrar ocorrências e solicitar relatórios", "Não especificada")
+Rel(pessoa_entregador, interface_web, "Acessa para consultar entregas atribuídas e registrar confirmações e ocorrências das próprias entregas", "Não especificada")
+Rel(interface_web, autenticacao, "Solicita autenticação e autorização das operações", "Não especificada")
+Rel(interface_web, gestao_entregas, "Encaminha solicitações de cadastro, edição, atribuição, cancelamento e consultas de entrega", "Não especificada")
+Rel(interface_web, consultas_operacionais, "Solicita listagens, filtros, quantidades atuais e indicadores do painel diário", "Não especificada")
+Rel(interface_web, coordenacao_confirmacoes, "Envia solicitações de confirmação de coleta, chegada ou entrega concluída", "Não especificada")
+Rel(interface_web, gestao_ocorrencias, "Solicita registro e consulta de ocorrências", "Não especificada")
+Rel(interface_web, historico_entrega, "Solicita o histórico cronológico de acompanhamento e ocorrências", "Não especificada")
+Rel(interface_web, orquestracao_relatorios, "Solicita relatórios por período de criação, com filtros opcionais por situação e entregador", "Não especificada")
+Rel(autenticacao, repositorio_operacional, "Consulta credenciais, papel, estado ativo e vínculo do entregador com a entrega", "Não especificada")
+Rel(gestao_entregas, repositorio_operacional, "Consulta e persiste usuários e entregas para aplicar as regras operacionais", "Não especificada")
+Rel(consultas_operacionais, repositorio_operacional, "Consulta entregas para listagens, filtros e quantidades atuais por situação", "Não especificada")
+Rel(consultas_operacionais, indicadores_acompanhamento, "Solicita indicadores diários de atualização das entregas em transporte", "Não especificada")
+Rel(indicadores_acompanhamento, repositorio_operacional, "Consulta situações e dados operacionais das entregas", "Não especificada")
+Rel(indicadores_acompanhamento, servico_acompanhamento, "Consulta a última confirmação e seu horário por entrega", "Não especificada")
+Rel(coordenacao_confirmacoes, autenticacao, "Valida papel de entregador e responsabilidade pela entrega antes de aceitar qualquer confirmação", "Não especificada")
+Rel(coordenacao_confirmacoes, gestao_entregas, "Coordena as transições: coleta inicia o transporte; entrega concluída encerra a entrega; chegada é opcional e não representa conclusão", "Não especificada")
+Rel(coordenacao_confirmacoes, servico_acompanhamento, "Registra confirmações aceitas com tipo, entrega, autor e horário", "Não especificada")
+Rel(repositorio_operacional, banco_relacional, "Lê e persiste usuários, entregas e ocorrências", "Não especificada")
+Rel(gestao_ocorrencias, repositorio_operacional, "Consulta e persiste ocorrências e seu contexto de acompanhamento imutável", "Não especificada")
+Rel(gestao_ocorrencias, servico_acompanhamento, "Obtém, quando disponível, a última confirmação e o horário de referência para registrar uma ocorrência", "Não especificada")
+Rel(gestao_ocorrencias, autenticacao, "Valida autor e permissões para registrar ou consultar ocorrências", "Não especificada")
+Rel(historico_entrega, repositorio_operacional, "Consulta ocorrências associadas à entrega", "Não especificada")
+Rel(historico_entrega, servico_acompanhamento, "Consulta confirmações associadas à entrega", "Não especificada")
+Rel(orquestracao_relatorios, repositorio_operacional, "Obtém entregas por período de criação e filtros opcionais, além dos dados para resumir ocorrências", "Não especificada")
+Rel(orquestracao_relatorios, servico_acompanhamento, "Obtém a última confirmação e seu horário e os dados de acompanhamento para os relatórios", "Não especificada")
+Rel(orquestracao_relatorios, app_relatorios, "Envia critérios e dados operacionais e recebe resultados com ocorrências resumidas, última confirmação, tempo desde a atualização e indicadores de supervisão", "Não especificada")
+@enduml

@@ -1,0 +1,20 @@
+@startuml containers
+!include <C4/C4_Container>
+LAYOUT_LEFT_RIGHT()
+
+Person(operador, "Operador de Armazém", "Registra movimentações, envia lotes de conferência e consulta saldos e resultados.")
+Person(supervisor, "Supervisor", "Mantém cadastros, define saldos mínimos e consulta painel de reposição.")
+
+System_Boundary(sgcd, "Sistema de Gestão de Centro de Distribuição") {
+  Container(app_web, "Aplicação Web de Gestão de Centro de Distribuição", "Não especificada", "Reúne interface e regras de movimentação, conferência, saldo oficial e reposição.")
+  Container(processador_lotes, "Processador de Lotes de Conferência", "Não especificada", "Processa lotes aceitos de forma independente e registra estado e resultados.")
+  ContainerDb(bd_relacional, "Banco de Dados Relacional", "Não especificada", "Armazena movimentações, conferências, lotes, saldos oficiais, cadastros e parâmetros.")
+}
+
+Rel(operador, app_web, "Registra movimentações, envia lotes e consulta resultados", "HTTPS")
+Rel(supervisor, app_web, "Mantém cadastros e consulta painel de reposição", "HTTPS")
+Rel(app_web, bd_relacional, "Lê e grava dados operacionais e lotes", "Não especificada")
+Rel(app_web, processador_lotes, "Solicita processamento de lote aceito", "Não especificada")
+Rel(processador_lotes, bd_relacional, "Lê lotes e grava estado e resultados", "Não especificada")
+
+@enduml

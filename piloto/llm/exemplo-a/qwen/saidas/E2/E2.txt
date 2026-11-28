@@ -1,0 +1,134 @@
+@startuml contexto
+!include <C4/C4_Context>
+LAYOUT_LEFT_RIGHT()
+
+' Premissa: destinatários são apenas dados da entrega e não acessam a aplicação, por isso não são modelados como pessoas.
+' Premissa: não há provedor de identidade externo; a autenticação permanece interna ao sistema.
+' Premissa: protocolo de acesso pelo navegador não foi definido, portanto a tecnologia das comunicações permanece "Não especificada".
+' Premissa: os relatórios operacionais são consultas somente de leitura feitas pela mesma interface web já utilizada; não há exportação, agendamento ou nova integração para isso.
+' Evolução: o sistema passa a oferecer acompanhamento em mapa da última posição conhecida do entregador e o histórico de posições por entrega; o único sistema externo é o provedor fictício de mapas e consulta geográfica.
+' Premissa: a posição é obtida do navegador do próprio dispositivo do entregador, com autorização de localização, enquanto ele usa a interface web durante o transporte; não há rastreador físico nem aplicativo móvel dedicado.
+' Premissa: falha na obtenção da posição ou no provedor externo apenas degrada o acompanhamento, com indicação de indisponibilidade e horário da última posição; não impede cadastro, atribuição, transporte, conclusão, cancelamento nem consultas.
+
+Person(operador, "Operador", "Cadastra e acompanha todas as entregas, atribui ou substitui responsáveis, cancela entregas, controla a operação pelo painel e pela listagem, consulta relatórios por período de criação e acompanha em mapa a última posição conhecida do entregador e os registros anteriores da entrega.")
+Person(entregador, "Entregador", "Consulta somente as entregas que lhe estão atribuídas, registra o início e a conclusão do transporte e, durante o transporte, tem a posição do seu dispositivo obtida pela interface web, com data, hora e sua identificação.")
+
+System(sistema_gestao_entregas, "Sistema de Gestão de Entregas", "Sistema web da operação com autenticação interna que organiza entregas locais, atribuições, situações, consultas, painel, relatórios por período de criação e acompanhamento das entregas em mapa, com histórico de posições por entrega.")
+System_Ext(provedor_mapas, "Provedor de Mapas e Consulta Geográfica (fictício)", "Provedor externo fictício que fornece os recursos de mapa e a consulta geográfica do endereço de destino cadastrado; sua indisponibilidade não impede a operação das entregas.")
+
+Rel(operador, sistema_gestao_entregas, "Autentica-se e usa cadastro, edição, atribuição, cancelamento, listagem com filtros, painel, relatórios por período de criação e acompanhamento em mapa da última posição e do histórico da entrega", "Não especificada")
+Rel(entregador, sistema_gestao_entregas, "Autentica-se, consulta as entregas atribuídas a si, registra início e conclusão do transporte e autoriza o navegador a informar a posição do dispositivo durante o transporte", "Não especificada")
+Rel(sistema_gestao_entregas, provedor_mapas, "Consulta a localização geográfica do endereço de destino cadastrado e obtém os recursos de mapa exibidos ao operador", "Não especificada")
+
+@enduml
+
+@startuml containers
+!include <C4/C4_Container>
+LAYOUT_LEFT_RIGHT()
+
+' Premissa: linguagem, framework, produto de banco e protocolos não foram prescritos; os campos de tecnologia ficam como "Não especificada".
+' Premissa: apresentação (páginas renderizadas no servidor), autenticação interna e regras de negócio das entregas residem na aplicação de gestão, sem frontend independente ou aplicativo móvel.
+' Premissa: usuários e entregas permanecem no banco relacional sob responsabilidade da aplicação de gestão; não há serviços separados para essas regras.
+' Premissa: não há requisito de interface de administração de usuários; os registros de usuários são mantidos no banco e consultados pela aplicação.
+' Premissa: os relatórios operacionais são consultas de leitura sobre a data de criação já mantida; não há banco analítico nem processamento separado.
+' Evolução: foram acrescentados a aplicação de acompanhamento, com execução independente da aplicação de gestão, seu armazenamento de registros de posição e o provedor externo fictício de mapas; regras, telas e dados já existentes da gestão permanecem inalterados.
+' Premissa: a aplicação de acompanhamento mantém armazenamento próprio, com registros vinculados ao identificador da entrega, identificação do responsável, data, hora e coordenadas; produto e tecnologia não foram prescritos e a política de retenção não foi definida, permanecendo os registros consultáveis por entrega.
+' Premissa: o endereço de destino exibido no mapa é sempre o cadastrado na entrega e é enviado pela aplicação de gestão; a consulta geográfica e os recursos de mapa são obtidos pela aplicação de acompanhamento no provedor, sem integração direta do navegador com o provedor.
+' Premissa: as comunicações de acompanhamento são tolerantes a falha e assíncronas em relação às regras da entrega; nenhuma transição de situação depende delas.
+
+Person(operador, "Operador", "Cadastra e acompanha todas as entregas, atribui ou substitui responsáveis, cancela entregas, controla a operação pelo painel e pela listagem, consulta relatórios por período de criação e acompanha em mapa a última posição conhecida do entregador e os registros anteriores da entrega.")
+Person(entregador, "Entregador", "Consulta somente as entregas que lhe estão atribuídas, registra o início e a conclusão do transporte e, durante o transporte, tem a posição do seu dispositivo obtida pela interface web, com data, hora e sua identificação.")
+
+System_Boundary(sistema_gestao_entregas, "Sistema de Gestão de Entregas") {
+  Container(aplicacao_gestao_entregas, "Aplicação de Gestão de Entregas", "Não especificada", "Aplicação web com páginas renderizadas no servidor; reúne autenticação interna, controle de acesso por papel, telas do operador e do entregador, regras de negócio das entregas, relatórios por período de criação, obtenção da posição do dispositivo pelo navegador durante o transporte e as telas de acompanhamento em mapa com horário da última posição, distinção entre indisponibilidade e posição atual e histórico da entrega.")
+  ContainerDb(banco_relacional, "Banco de Dados de Entregas e Usuários", "Não especificada", "Mantém usuários (identificador, nome, login, papel, ativo) e entregas (identificador, código único, descrição, destinatário, endereços de origem e destino, responsável, situação, datas de criação, atualização e conclusão); os registros permanecem disponíveis para consulta, sem exclusão de entregas.")
+  Container(aplicacao_acompanhamento, "Aplicação de Acompanhamento de Entregas", "Não especificada", "Executa de forma independente da aplicação de gestão; recebe e registra posições com entrega, responsável, data e hora, responde à consulta da última posição conhecida e dos registros anteriores por entrega, obtém do provedor a consulta geográfica do destino cadastrado e os recursos de mapa e informa indisponibilidade quando não há posição ou o provedor falha.")
+  ContainerDb(banco_acompanhamento, "Banco de Registros de Acompanhamento", "Não especificada", "Mantém os registros de posição de cada entrega, com identificação do responsável, data, hora e coordenadas, preservando o histórico consultável pela entrega a que pertencem.")
+}
+
+System_Ext(provedor_mapas, "Provedor de Mapas e Consulta Geográfica (fictício)", "Provedor externo fictício que fornece os recursos de mapa e a consulta geográfica do endereço de destino cadastrado; sua indisponibilidade não impede a operação das entregas.")
+
+Rel(operador, aplicacao_gestao_entregas, "Acessa pelo navegador as páginas de cadastro, edição, atribuição, cancelamento, listagem filtrada, painel, relatórios por período de criação e acompanhamento em mapa com histórico da entrega", "Não especificada")
+Rel(entregador, aplicacao_gestao_entregas, "Acessa pelo navegador as páginas de entregas atribuídas, registra início e conclusão e autoriza o navegador a informar a posição do dispositivo durante o transporte", "Não especificada")
+Rel(aplicacao_gestao_entregas, banco_relacional, "Lê e grava usuários e entregas, garante unicidade do código, aplica filtros por situação e entregador, obtém as quantidades por situação, consulta entregas criadas em um período e lê o endereço de destino, o responsável e a situação para o acompanhamento", "Não especificada")
+Rel(aplicacao_gestao_entregas, aplicacao_acompanhamento, "Envia as posições obtidas do dispositivo com entrega, responsável, data e hora, informa o endereço de destino cadastrado e consulta a última posição conhecida e os registros anteriores; falhas apenas degradam o acompanhamento", "Não especificada")
+Rel(aplicacao_acompanhamento, banco_acompanhamento, "Grava cada posição registrada e consulta a última posição e o histórico pela entrega a que pertencem", "Não especificada")
+Rel(aplicacao_acompanhamento, provedor_mapas, "Consulta a localização geográfica do endereço de destino cadastrado e obtém os recursos de mapa; em falha, devolve indisponibilidade sem impedir a operação", "Não especificada")
+
+@enduml
+
+@startuml componentes
+!include <C4/C4_Component>
+LAYOUT_LEFT_RIGHT()
+
+' Premissa: a decomposição em componentes é lógica e ocorre dentro do mesmo container executável da aplicação de gestão; as chamadas entre componentes não possuem tecnologia prescrita.
+' Premissa: a forma de verificação da credencial não foi detalhada; a autenticação interna usa login, papel e indicação de ativo mantidos no banco.
+' Premissa: o controle de situação é o ponto único de validação das transições e dos bloqueios; gestão, atribuição e telas do entregador o consultam antes de gravar.
+' Premissa: consultas do entregador são sempre restritas ao usuário autenticado; o painel apresenta apenas contagens da operação corrente e os relatórios são somente de leitura, sem exportação ou agendamento.
+' Evolução: foram acrescentados os componentes de captura de posição e de consulta de acompanhamento na aplicação de gestão, apoiados na aplicação de acompanhamento (container de execução independente, não decomposto nesta visão), no seu banco de registros e no provedor externo fictício; os demais componentes e regras permanecem inalterados.
+' Premissa: como as páginas são renderizadas no servidor, a obtenção da posição ocorre no navegador do dispositivo do entregador, com autorização de localização, e é devolvida à aplicação com data e hora; não há rastreador físico nem aplicativo dedicado.
+' Premissa: captura e consulta de acompanhamento são tolerantes a falha, executam fora das transições de situação e nunca bloqueiam cadastro, atribuição, início, conclusão, cancelamento ou consultas; a ausência de posição é apresentada como indisponibilidade, com o horário da última posição conhecida.
+' Premissa: o destino exibido no mapa é obtido do endereço cadastrado da entrega e enviado à aplicação de acompanhamento, que resolve a consulta geográfica e os recursos de mapa no provedor; o navegador não integra diretamente com o provedor.
+
+Person(operador, "Operador", "Cadastra e acompanha todas as entregas, atribui ou substitui responsáveis, cancela entregas, controla a operação pelo painel e pela listagem, consulta relatórios por período de criação e acompanha em mapa a última posição conhecida do entregador e os registros anteriores da entrega.")
+Person(entregador, "Entregador", "Consulta somente as entregas que lhe estão atribuídas, registra o início e a conclusão do transporte e, durante o transporte, tem a posição do seu dispositivo obtida pela interface web, com data, hora e sua identificação.")
+
+Container_Boundary(aplicacao_gestao_entregas, "Aplicação de Gestão de Entregas") {
+  Component(autenticacao_acesso, "Autenticação e Controle de Acesso", "Não especificada", "Autentica operador e entregador pelo mecanismo interno, mantém a sessão e restringe cada operação ao papel e ao usuário autenticado.")
+  Component(paginas_operador, "Páginas do Operador", "Não especificada", "Renderiza no servidor cadastro, edição, atribuição, cancelamento, listagem com filtros por situação e entregador, painel de quantidades, relatórios por período de criação e a tela de acompanhamento com mapa do destino cadastrado, última posição conhecida, horário dessa posição, distinção entre indisponibilidade e posição atual e histórico da entrega.")
+  Component(paginas_entregador, "Páginas do Entregador", "Não especificada", "Renderiza no servidor a lista das entregas atribuídas ao entregador autenticado e as ações de início e conclusão; durante o transporte, solicita ao navegador do dispositivo a posição autorizada e recebe as coordenadas com data e hora.")
+  Component(gestao_entregas, "Gestão de Entregas", "Não especificada", "Cadastra e edita dados operacionais da entrega, exige código único, aciona o cancelamento e bloqueia edição e exclusão em situações terminais e alteração de endereços após o início do transporte.")
+  Component(atribuicao_entregas, "Atribuição de Responsável", "Não especificada", "Atribui ou substitui um entregador ativo enquanto a entrega está PENDENTE ou ATRIBUIDA, garantindo no máximo um responsável por vez e nenhuma mudança após o início do transporte.")
+  Component(controle_situacao, "Controle de Situação", "Não especificada", "Valida as transições PENDENTE para ATRIBUIDA, ATRIBUIDA para EM_TRANSITO, EM_TRANSITO para ENTREGUE e o cancelamento pelo operador; impede reabertura de ENTREGUE e CANCELADA, permite início e conclusão apenas ao responsável e define as datas de atualização e conclusão.")
+  Component(consultas_painel, "Consultas e Painel", "Não especificada", "Monta a listagem com filtros por situação e entregador, restringe a consulta do entregador às suas entregas e calcula as quantidades atuais por situação para o painel.")
+  Component(relatorios_operacionais, "Relatórios Operacionais", "Não especificada", "Atende à consulta do operador por período de criação das entregas, com filtros opcionais por situação e entregador, reunindo as entregas correspondentes e as quantidades por situação desse resultado; opera somente em leitura, sem alterar dados da operação.")
+  Component(captura_posicao, "Captura de Posição do Entregador", "Não especificada", "Recebe as coordenadas devolvidas pelo navegador do dispositivo, confirma a entrega em transporte e o responsável autenticado e encaminha o registro com entrega, responsável, data e hora à aplicação de acompanhamento; falhas de obtenção ou de envio são descartadas sem afetar o transporte.")
+  Component(consulta_acompanhamento, "Consulta de Acompanhamento", "Não especificada", "Obtém da aplicação de acompanhamento a última posição conhecida, seu horário, o histórico da entrega e os recursos de mapa com o destino cadastrado; apresenta indisponibilidade de localização de forma distinta de uma posição atual e tolera falhas do provedor e do acompanhamento.")
+  Component(usuarios_papeis, "Usuários e Papéis", "Não especificada", "Disponibiliza identificador, nome, login, papel e indicação de ativo para autenticação, controle de acesso e verificação de entregadores atribuíveis.")
+  Component(repositorio_entregas, "Repositório de Entregas", "Não especificada", "Traduz as operações de negócio em leitura e gravação de entregas, incluindo verificação de código único, filtros, restrição por responsável, contagem por situação, consultas somente de leitura por intervalo de data de criação e leitura do endereço de destino, do responsável e da situação para o acompanhamento.")
+  Component(repositorio_usuarios, "Repositório de Usuários", "Não especificada", "Realiza a leitura dos registros de usuários, seus papéis e sua indicação de ativo no banco relacional.")
+}
+
+ContainerDb(banco_relacional, "Banco de Dados de Entregas e Usuários", "Não especificada", "Mantém usuários (identificador, nome, login, papel, ativo) e entregas (identificador, código único, descrição, destinatário, endereços de origem e destino, responsável, situação, datas de criação, atualização e conclusão); os registros permanecem disponíveis para consulta, sem exclusão de entregas.")
+Container(aplicacao_acompanhamento, "Aplicação de Acompanhamento de Entregas", "Não especificada", "Container de execução independente da aplicação de gestão; registra posições com entrega, responsável, data e hora, responde com a última posição conhecida e o histórico por entrega, resolve no provedor a consulta geográfica do destino cadastrado e os recursos de mapa e sinaliza indisponibilidade em caso de falha.")
+ContainerDb(banco_acompanhamento, "Banco de Registros de Acompanhamento", "Não especificada", "Mantém os registros de posição de cada entrega, com identificação do responsável, data, hora e coordenadas, preservando o histórico consultável pela entrega a que pertencem.")
+System_Ext(provedor_mapas, "Provedor de Mapas e Consulta Geográfica (fictício)", "Provedor externo fictício que fornece os recursos de mapa e a consulta geográfica do endereço de destino cadastrado; sua indisponibilidade não impede a operação das entregas.")
+
+Rel(operador, autenticacao_acesso, "Autentica-se pelo mecanismo interno para iniciar sessão como operador", "Não especificada")
+Rel(entregador, autenticacao_acesso, "Autentica-se pelo mecanismo interno para iniciar sessão como entregador", "Não especificada")
+Rel(operador, paginas_operador, "Navega pelas telas de cadastro, edição, atribuição, cancelamento, listagem, painel, relatórios e acompanhamento em mapa com histórico", "Não especificada")
+Rel(entregador, paginas_entregador, "Navega pelas telas das entregas atribuídas, aciona início e conclusão e autoriza o navegador a informar a posição do dispositivo durante o transporte", "Não especificada")
+
+Rel(paginas_operador, autenticacao_acesso, "Exige sessão válida e papel de operador para exibir e processar as telas, inclusive relatórios e acompanhamento", "Não especificada")
+Rel(paginas_entregador, autenticacao_acesso, "Exige sessão válida e papel de entregador, obtendo o usuário autenticado", "Não especificada")
+Rel(autenticacao_acesso, usuarios_papeis, "Verifica login, papel e indicação de ativo do usuário", "Não especificada")
+
+Rel(paginas_operador, gestao_entregas, "Envia cadastro, edição dos dados operacionais e pedido de cancelamento", "Não especificada")
+Rel(paginas_operador, atribuicao_entregas, "Envia a atribuição ou substituição do entregador responsável", "Não especificada")
+Rel(paginas_operador, consultas_painel, "Solicita listagem filtrada por situação e entregador e as quantidades do painel", "Não especificada")
+Rel(paginas_operador, relatorios_operacionais, "Informa o período de criação e os filtros opcionais por situação e entregador e recebe as entregas correspondentes com as quantidades por situação", "Não especificada")
+Rel(paginas_operador, consulta_acompanhamento, "Solicita o mapa do destino, a última posição conhecida com seu horário, a indicação de indisponibilidade e os registros anteriores da entrega", "Não especificada")
+Rel(paginas_entregador, consultas_painel, "Solicita somente as entregas atribuídas ao entregador autenticado", "Não especificada")
+Rel(paginas_entregador, controle_situacao, "Solicita início e conclusão do transporte em nome do responsável", "Não especificada")
+Rel(paginas_entregador, captura_posicao, "Entrega as coordenadas obtidas do navegador do dispositivo durante o transporte, com data e hora", "Não especificada")
+
+Rel(gestao_entregas, controle_situacao, "Define a situação inicial PENDENTE e valida cancelamento e bloqueios de edição conforme a situação atual", "Não especificada")
+Rel(gestao_entregas, repositorio_entregas, "Grava e lê entregas e verifica a unicidade do código", "Não especificada")
+Rel(atribuicao_entregas, usuarios_papeis, "Confirma que o responsável indicado é um entregador ativo", "Não especificada")
+Rel(atribuicao_entregas, controle_situacao, "Valida que a entrega está PENDENTE ou ATRIBUIDA e aplica a passagem para ATRIBUIDA", "Não especificada")
+Rel(atribuicao_entregas, repositorio_entregas, "Registra o responsável único e a data de atualização da entrega", "Não especificada")
+Rel(controle_situacao, repositorio_entregas, "Consulta a situação e o responsável atuais e grava a nova situação com as datas de atualização e conclusão", "Não especificada")
+Rel(consultas_painel, repositorio_entregas, "Obtém entregas filtradas, entregas do responsável e contagens por situação", "Não especificada")
+Rel(relatorios_operacionais, repositorio_entregas, "Consulta em leitura as entregas criadas no período, com filtros opcionais por situação e entregador, e as quantidades por situação do resultado", "Não especificada")
+Rel(captura_posicao, repositorio_entregas, "Lê a entrega para confirmar que está em transporte e que o responsável é o usuário autenticado", "Não especificada")
+Rel(captura_posicao, aplicacao_acompanhamento, "Envia o registro de posição com entrega, responsável, data e hora, sem bloquear o transporte em caso de falha", "Não especificada")
+Rel(consulta_acompanhamento, repositorio_entregas, "Lê o endereço de destino cadastrado, o responsável e a situação da entrega acompanhada", "Não especificada")
+Rel(consulta_acompanhamento, aplicacao_acompanhamento, "Informa o destino cadastrado e consulta a última posição com horário, o histórico por entrega e os recursos de mapa, recebendo indisponibilidade quando não há posição ou o provedor falha", "Não especificada")
+Rel(usuarios_papeis, repositorio_usuarios, "Obtém os registros de usuários com papel e indicação de ativo", "Não especificada")
+
+Rel(repositorio_entregas, banco_relacional, "Lê e grava registros de entregas, executa filtros e contagens por situação e seleciona entregas pelo intervalo de data de criação", "Não especificada")
+Rel(repositorio_usuarios, banco_relacional, "Lê registros de usuários", "Não especificada")
+Rel(aplicacao_acompanhamento, banco_acompanhamento, "Grava cada posição registrada e consulta a última posição e o histórico pela entrega a que pertencem", "Não especificada")
+Rel(aplicacao_acompanhamento, provedor_mapas, "Consulta a localização geográfica do endereço de destino cadastrado e obtém os recursos de mapa; em falha, devolve indisponibilidade sem impedir a operação", "Não especificada")
+
+@enduml

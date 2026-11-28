@@ -1,0 +1,38 @@
+@startuml componentes
+!include <C4/C4_Component>
+
+LAYOUT_LEFT_RIGHT()
+
+Person(coordenador, "Coordenador", "Cadastra ordens e acompanha técnicos em mapa")
+Person(tecnico, "Técnico", "Consulta ordens atribuídas e registra atendimentos")
+
+Container(tracker_service, "Serviço de Rastreamento", "Não especificada", "Processa e armazena posições dos técnicos")
+ContainerDb(banco_dados, "Banco de Dados", "Relacional", "Armazena usuários ordens e registros de localização")
+System_Ext(provedor_geografico, "Provedor Geográfico Externo", "Fornece mapas e conversão de endereços")
+
+Container_Boundary(app_web, "Aplicação Web") {
+    Component(ctrl_auth, "Controlador de Autenticação", "Não especificada", "Valida credenciais e gerencia sessões de acesso")
+    Component(ctrl_os, "Controlador de Ordens", "Não especificada", "Processa cadastro edição e transições de status")
+    Component(ctrl_relatorios, "Controlador de Relatórios", "Não especificada", "Consulta dados históricos e gera resumos por período")
+    Component(ctrl_mapa, "Controlador de Mapa", "Não especificada", "Exibe localização do técnico e endereço da ordem")
+    Component(svc_regras, "Serviço de Regras de Negócio", "Não especificada", "Aplica validações de estado e permissões de papel")
+    Component(repo_dados, "Repositório de Dados", "Não especificada", "Abstrai operações de leitura e escrita no banco")
+}
+
+Rel(coordenador, ctrl_auth, "Autentica para acessar o sistema")
+Rel(tecnico, ctrl_auth, "Autentica para acessar o sistema")
+Rel(coordenador, ctrl_os, "Gerencia ordens e consulta painel")
+Rel(coordenador, ctrl_relatorios, "Consulta relatórios operacionais filtrados")
+Rel(coordenador, ctrl_mapa, "Visualiza posição do técnico no mapa")
+Rel(tecnico, ctrl_os, "Consulta ordens e registra atendimentos")
+Rel(ctrl_auth, repo_dados, "Consulta dados de usuário ativo")
+Rel(ctrl_os, svc_regras, "Delega validação de regras operacionais")
+Rel(ctrl_os, repo_dados, "Persiste e recupera dados das ordens")
+Rel(ctrl_relatorios, repo_dados, "Consulta dados históricos para relatórios")
+Rel(ctrl_mapa, repo_dados, "Consulta endereço da ordem para exibição")
+Rel(ctrl_mapa, provedor_geografico, "Obtém visualização do mapa e geocodificação")
+Rel(ctrl_mapa, tracker_service, "Recupera última posição conhecida do técnico")
+Rel(svc_regras, repo_dados, "Consulta estado atual para validações")
+Rel(repo_dados, banco_dados, "Executa consultas e atualizações SQL")
+
+@enduml

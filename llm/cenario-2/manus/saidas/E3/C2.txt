@@ -1,0 +1,24 @@
+@startuml containers
+!include <C4/C4_Container>
+LAYOUT_LEFT_RIGHT()
+
+Person(operador, "Operador de armazém", "Registra movimentações e conferências e consulta saldos, divergências e resultados de lotes.")
+Person(supervisor, "Supervisor", "Mantém cadastros e saldos mínimos e consulta necessidades de reposição.")
+System_Ext(plataforma_ecommerce, "Plataforma externa de e-commerce", "Notifica mercadorias expedidas em pedidos e recebe referências das movimentações registradas.")
+
+System_Boundary(sistema_cd, "Sistema de Gestão de Centro de Distribuição") {
+    Container(app_gestao, "Aplicação de gestão do centro de distribuição", "Não especificada", "Aplicação web monolítica reúne interface, regras operacionais e integração de expedições com proteção contra pedidos duplicados.")
+    Container(fila_lotes, "Fila de lotes", "Não especificada", "Mantém lotes aceitos disponíveis para processamento independente da sessão e aplicação web.")
+    Container(processador_lotes, "Processador de lotes", "Não especificada", "Processa conferências aceitas em segundo plano e registra estados e resultados.")
+    ContainerDb(banco_relacional, "Banco de dados relacional", "Não especificada", "Armazena movimentações, saldos, cadastros, conferências, lotes e identificadores de pedidos processados.")
+}
+
+Rel(operador, app_gestao, "Registra operações e consulta lotes", "Não especificada")
+Rel(supervisor, app_gestao, "Mantém cadastros e consulta reposição", "Não especificada")
+Rel(plataforma_ecommerce, app_gestao, "Notifica expedições de pedidos", "Não especificada")
+Rel(app_gestao, plataforma_ecommerce, "Retorna referência da movimentação", "Não especificada")
+Rel(app_gestao, fila_lotes, "Enfileira lotes aceitos", "Não especificada")
+Rel(fila_lotes, processador_lotes, "Entrega lotes para processamento", "Não especificada")
+Rel(app_gestao, banco_relacional, "Consulta e persiste dados e evita duplicidades", "Não especificada")
+Rel(processador_lotes, banco_relacional, "Consulta saldos e persiste resultados", "Não especificada")
+@enduml

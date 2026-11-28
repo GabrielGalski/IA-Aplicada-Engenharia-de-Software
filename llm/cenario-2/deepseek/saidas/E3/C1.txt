@@ -1,0 +1,17 @@
+@startuml contexto
+!include <C4/C4_Context>
+LAYOUT_LEFT_RIGHT()
+
+Person(operador, "Operador de Armazém", "Registra movimentações, envia lotes de conferência e consulta saldos e resultados.")
+Person(supervisor, "Supervisor", "Mantém cadastros, define saldos mínimos e consulta painel de reposição.")
+
+System(sgcd, "Sistema de Gestão de Centro de Distribuição", "Registra movimentações, processa lotes, recebe baixas de e-commerce e mantém saldo oficial.")
+
+System_Ext(ecommerce, "Plataforma de E-commerce", "Notifica mercadorias expedidas em pedidos e recebe referência da movimentação registrada.")
+
+Rel(operador, sgcd, "Registra movimentações, envia lotes e consulta resultados", "HTTPS")
+Rel(supervisor, sgcd, "Mantém cadastros e consulta painel de reposição", "HTTPS")
+Rel(ecommerce, sgcd, "Notifica baixas de pedidos expedidos", "Não especificada")
+Rel(sgcd, ecommerce, "Devolve referência da movimentação registrada", "Não especificada")
+
+@enduml

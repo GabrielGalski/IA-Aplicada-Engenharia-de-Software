@@ -1,0 +1,34 @@
+@startuml containers
+!include <C4/C4_Container>
+
+LAYOUT_LEFT_RIGHT()
+
+Person(operador, "Operador de Armazém", "Registra movimentações e realiza conferências físicas")
+Person(supervisor, "Supervisor", "Mantém cadastros, define saldos mínimos e revisa divergências")
+
+System_Ext(plataforma_ecommerce, "Plataforma de E-commerce", "Informa mercadorias expedidas em pedidos")
+
+System_Boundary(gestao_cd, "Sistema de Gestão de Centro de Distribuição") {
+    Container(app_gestao, "Aplicação Web de Gestão", "Não especificada", "Fornece interface para gestão, cadastros e integrações")
+    Container(app_conferencia, "Aplicação de Conferência e Inventário", "Não especificada", "Gerencia envio de lotes, processamento e revisão de divergências")
+    Container(processador_lotes, "Processador de Lotes", "Não especificada", "Executa processamento assíncrono de conferências em lote")
+    ContainerDb(banco_dados, "Banco de Dados Relacional", "Não especificada", "Armazena movimentações, saldos, conferências, revisões e lotes")
+}
+
+System_Ext(email_externo, "Serviço de E-mail Externo", "Envia notificações por e-mail")
+
+Rel(operador, app_gestao, "Registra movimentações e consulta extratos")
+Rel(operador, app_conferencia, "Envia lotes e consulta resultados")
+Rel(supervisor, app_gestao, "Mantém cadastros e consulta painel de reposição")
+Rel(supervisor, app_conferencia, "Revisa divergências de conferência")
+Rel(plataforma_ecommerce, app_gestao, "Notifica expedições de pedidos")
+Rel(app_gestao, plataforma_ecommerce, "Devolve referência da movimentação")
+Rel(app_conferencia, app_gestao, "Solicita registro de ajustes autorizados")
+Rel(app_gestao, app_conferencia, "Submete lotes para processamento")
+Rel(app_conferencia, processador_lotes, "Submete lotes para processamento")
+Rel(processador_lotes, banco_dados, "Persiste resultados das conferências")
+Rel(app_gestao, banco_dados, "Persiste e consulta dados operacionais")
+Rel(app_conferencia, banco_dados, "Consulta dados de conferência e persiste revisões")
+Rel(app_gestao, email_externo, "Envia alertas de saldo mínimo")
+
+@enduml

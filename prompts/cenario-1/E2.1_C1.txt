@@ -1,0 +1,17 @@
+[ETAPA E2 — TURNO 1 DE 3: C1 - CONTEXTO]
+Evolua a arquitetura que você já produziu para atender aos requisitos abaixo, preservando o comportamento, as regras e as partes não alteradas.
+
+Produza agora APENAS a visão de Contexto (C1) atualizada:
+- Mantenha as regras de concisão: 1 frase curta (máximo de 18 palavras, sem ponto-e-vírgula) por elemento e rótulo curto (máximo de 10 palavras) por relação, preservando aliases e tecnologia "Não especificada" quando não definida.
+- Mostre apenas pessoas, o sistema único em escopo e sistemas externos. Aplicações internas separadas pertencem ao sistema e NÃO devem virar outro System no C1.
+- Se a mudança desta etapa for apenas interna ao sistema (sem alterar atores ou sistemas externos), mantenha a estrutura de C1 estável, ajustando a frase curta apenas se a responsabilidade geral mudar, e retorne o diagrama C1 completo mesmo assim.
+- Retorne exclusivamente UM bloco Markdown plantuml completo (@startuml contexto até @enduml, com !include <C4/C4_Context> e LAYOUT_LEFT_RIGHT()), sem texto fora do bloco.
+
+[REQUISITOS_DA_ETAPA]
+## Acompanhamento das ordens de serviço
+
+O coordenador precisa acompanhar, em mapa, a última posição conhecida do técnico durante o atendimento e consultar os registros anteriores da ordem. As posições são obtidas do dispositivo enquanto o técnico utiliza a interface web, com data, hora e identificação do responsável. Não se exige rastreador físico ou aplicativo móvel dedicado.
+
+O local mostrado no mapa deve corresponder ao endereço cadastrado na ordem. Mapas e consulta geográfica do endereço utilizam um provedor geográfico externo fictício. A interface informa o horário da última posição e diferencia indisponibilidade de localização de uma posição atual; uma falha nessa obtenção ou no provedor não impede a operação da ordem.
+
+A capacidade de acompanhamento faz parte do sistema da operação e tem execução independente da aplicação principal de gestão de ordens de serviço. Os registros de acompanhamento ficam disponíveis para consulta pela ordem a que pertencem.

@@ -1,0 +1,14 @@
+{
+    "cenario": "Sistema de Gestão de Ordens de Serviço em Campo",
+    "metodo": "Estruturado encadeado (C1 -> C2 -> C3 por etapa, prompts concisos C4)",
+    "modelo": "Manus 2.0 Lite",
+    "interface": "https://manus.im/",
+    "modo": "Padrão, sem adicionais",
+    "chat_novo": true,
+    "busca_web": false,
+    "memoria_plataforma": "Conhecimento (Knowledge) desativado; sem memória e sem instrução personalizada",
+    "instrucoes_personalizadas": false,
+    "link_chat": "https://manus.im/share/CwCU73esLAGy5BcX1qYcuZ",
+    "data_execucao": "2026-11-26",
+    "observacoes": "Manus 2.0 Lite sem memória e sem instrução personalizada. Captura literal completa (21/21 arquivos conferidos)."
+}

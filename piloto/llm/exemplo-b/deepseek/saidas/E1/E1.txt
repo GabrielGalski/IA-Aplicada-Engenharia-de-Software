@@ -1,0 +1,85 @@
+@startuml contexto
+!include <C4/C4_Context>
+LAYOUT_LEFT_RIGHT()
+
+title Sistema de Gestão de Estoque Industrial - Contexto
+
+Person(operador, "Operador", "Registra movimentações de entrada e saída, realiza contagens físicas de materiais por depósito e consulta extratos e divergências.")
+Person(supervisor, "Supervisor", "Mantém cadastros de materiais e depósitos, define saldos mínimos e consulta o painel de reposição.")
+
+System(gestao_estoque, "Sistema de Gestão de Estoque Industrial", "Aplicação web monolítica responsável por registrar movimentações, manter o saldo oficial consistente, registrar contagens físicas com divergências sem alterar o saldo oficial e disponibilizar consultas de extrato, divergências e reposição.")
+
+Rel(operador, gestao_estoque, "Registra movimentações, realiza contagens físicas e consulta extratos e divergências", "HTTPS")
+Rel(supervisor, gestao_estoque, "Mantém cadastros, define saldos mínimos e consulta reposição", "HTTPS")
+
+@enduml
+
+@startuml containers
+!include <C4/C4_Container>
+LAYOUT_LEFT_RIGHT()
+
+title Sistema de Gestão de Estoque Industrial - Contêineres
+
+Person(operador, "Operador", "Registra movimentações de entrada e saída, realiza contagens físicas de materiais por depósito e consulta extratos e divergências.")
+Person(supervisor, "Supervisor", "Mantém cadastros de materiais e depósitos, define saldos mínimos e consulta o painel de reposição.")
+
+System_Boundary(sistema_estoque, "Sistema de Gestão de Estoque Industrial") {
+  Container(aplicacao_web, "Aplicação Web Monolítica de Gestão de Estoque", "Não especificada", "Reúne interface e regras de estoque; registra movimentações, calcula e mantém o saldo oficial, registra contagens físicas e divergências sem alterar o saldo oficial, controla acesso por usuário e papel e expõe consultas de extrato, divergências e reposição.")
+  ContainerDb(banco_relacional, "Banco de Dados Relacional de Estoque", "Não especificada", "Armazena materiais, depósitos, saldos mínimos, movimentações, saldo oficial, contagens físicas, divergências de contagem, usuários, papéis e registros de auditoria dos lançamentos.")
+}
+
+Rel(operador, aplicacao_web, "Registra movimentações, realiza contagens físicas e consulta extratos e divergências", "HTTPS")
+Rel(supervisor, aplicacao_web, "Mantém cadastros, define saldos mínimos e consulta painel de reposição", "HTTPS")
+Rel(aplicacao_web, banco_relacional, "Lê e grava dados de cadastro, movimentações, saldo oficial, contagens físicas, divergências, usuários e papéis", "Não especificada")
+
+@enduml
+
+@startuml componentes
+!include <C4/C4_Component>
+LAYOUT_LEFT_RIGHT()
+
+title Sistema de Gestão de Estoque Industrial - Componentes da Aplicação Principal
+
+' Premissa: o acesso identificado por usuário e papel é tratado internamente pela aplicação monolítica, sem provedor externo definido.
+' Premissa: o saldo oficial usado como referência para a contagem física é o saldo vigente no momento do registro da contagem.
+
+Person(operador, "Operador", "Registra movimentações de entrada e saída, realiza contagens físicas de materiais por depósito e consulta extratos e divergências.")
+Person(supervisor, "Supervisor", "Mantém cadastros de materiais e depósitos, define saldos mínimos e consulta o painel de reposição.")
+
+Container_Boundary(aplicacao_web, "Aplicação Web Monolítica de Gestão de Estoque") {
+  Component(interface_web, "Interface Web de Estoque", "Não especificada", "Disponibiliza telas para operador e supervisor: lançamento de movimentações, registro de contagem física, consulta de extrato e divergências, cadastros, saldos mínimos e painel de reposição.")
+  Component(autenticacao_autorizacao, "Módulo de Autenticação e Autorização", "Não especificada", "Identifica o usuário e verifica seu papel para permitir operações de operador ou supervisor.")
+  Component(gestao_movimentacoes, "Módulo de Gestão de Movimentações", "Não especificada", "Registra entradas e saídas com material, depósito, quantidade e tipo de operação, conservando origem, responsável e horário.")
+  Component(calculo_saldo, "Módulo de Saldo Oficial", "Não especificada", "Aplica entradas e saídas ao saldo oficial por material e depósito, mantendo-o consistente com as movimentações registradas e fornecendo o saldo de referência para contagens físicas.")
+  Component(contagem_fisica, "Módulo de Contagem Física", "Não especificada", "Registra a quantidade física contada por material e depósito, compara com o saldo oficial de referência, registra a divergência e permite consultá-la, sem alterar o saldo oficial.")
+  Component(cadastros, "Módulo de Cadastros", "Não especificada", "Mantém materiais, depósitos e o saldo mínimo de cada material em cada depósito.")
+  Component(consultas, "Módulo de Consultas e Extrato", "Não especificada", "Produz extrato por material, depósito e período, consulta divergências de contagem e lista itens abaixo do saldo mínimo com a quantidade faltante para reposição.")
+}
+
+ContainerDb(banco_relacional, "Banco de Dados Relacional de Estoque", "Não especificada", "Armazena materiais, depósitos, saldos mínimos, movimentações, saldo oficial, contagens físicas, divergências de contagem, usuários, papéis e registros de auditoria dos lançamentos.")
+
+Rel(operador, interface_web, "Usa telas de movimentação, contagem física, extrato e divergências", "HTTPS")
+Rel(supervisor, interface_web, "Usa telas de cadastro, saldo mínimo e reposição", "HTTPS")
+
+Rel(interface_web, autenticacao_autorizacao, "Solicita identificação e verificação de papel", "Não especificada")
+Rel(interface_web, gestao_movimentacoes, "Envia dados de entrada e saída", "Não especificada")
+Rel(interface_web, contagem_fisica, "Envia quantidade física contada", "Não especificada")
+Rel(interface_web, cadastros, "Envia dados de materiais, depósitos e saldos mínimos", "Não especificada")
+Rel(interface_web, consultas, "Solicita extratos, divergências e painel de reposição", "Não especificada")
+
+Rel(gestao_movimentacoes, autenticacao_autorizacao, "Valida permissão do operador", "Não especificada")
+Rel(gestao_movimentacoes, calculo_saldo, "Solicita atualização do saldo oficial", "Não especificada")
+Rel(gestao_movimentacoes, banco_relacional, "Grava movimentações e dados de auditoria", "Não especificada")
+
+Rel(calculo_saldo, banco_relacional, "Lê e grava saldo oficial por material e depósito", "Não especificada")
+
+Rel(contagem_fisica, autenticacao_autorizacao, "Valida permissão do operador", "Não especificada")
+Rel(contagem_fisica, calculo_saldo, "Obtém o saldo oficial de referência", "Não especificada")
+Rel(contagem_fisica, banco_relacional, "Grava contagem física e divergência", "Não especificada")
+
+Rel(cadastros, autenticacao_autorizacao, "Valida permissão do supervisor", "Não especificada")
+Rel(cadastros, banco_relacional, "Lê e grava materiais, depósitos e saldos mínimos", "Não especificada")
+
+Rel(consultas, banco_relacional, "Consulta movimentações, saldo oficial, saldos mínimos, contagens físicas e divergências", "Não especificada")
+
+@enduml

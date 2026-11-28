@@ -1,0 +1,33 @@
+@startuml componentes
+!include <C4/C4_Component>
+
+LAYOUT_LEFT_RIGHT()
+
+Person(operador, "Operador de Armazém", "Registra entradas e saídas de mercadorias")
+Person(supervisor, "Supervisor", "Mantém cadastros e define saldos mínimos")
+
+Container_Boundary(app_web, "Aplicação Web Monolítica") {
+    Component(ctrl_movimentacao, "Controlador de Movimentação", "Não especificada", "Processa registros de entrada e saída de mercadorias")
+    Component(ctrl_cadastro, "Controlador de Cadastro", "Não especificada", "Gerencia cadastro de mercadorias e setores")
+    Component(ctrl_consulta, "Controlador de Consulta", "Não especificada", "Fornece extratos e painel de reposição")
+    Component(svc_saldo, "Serviço de Cálculo de Saldo", "Não especificada", "Calcula e valida saldos oficiais por mercadoria e setor")
+    Component(svc_notificacao, "Serviço de Notificação", "Não especificada", "Gera alertas quando saldo atinge nível crítico")
+}
+
+ContainerDb(banco_dados, "Banco de Dados Relacional", "Não especificada", "Armazena movimentações, saldos, cadastros e configurações")
+System_Ext(email_externo, "Serviço de E-mail Externo", "Envia notificações por e-mail")
+
+Rel(operador, ctrl_movimentacao, "Registra entradas e saídas")
+Rel(operador, ctrl_consulta, "Consulta extrato de movimentações")
+Rel(supervisor, ctrl_cadastro, "Mantém mercadorias e setores")
+Rel(supervisor, ctrl_consulta, "Consulta painel de reposição")
+
+Rel(ctrl_movimentacao, svc_saldo, "Solicita atualização de saldo")
+Rel(ctrl_consulta, svc_saldo, "Solicita cálculo de saldo atual")
+Rel(ctrl_cadastro, banco_dados, "Persiste dados mestres")
+Rel(ctrl_movimentacao, banco_dados, "Persiste movimentações")
+Rel(svc_saldo, banco_dados, "Atualiza saldos oficiais")
+Rel(svc_notificacao, email_externo, "Envia alertas de saldo mínimo")
+Rel(svc_saldo, svc_notificacao, "Aciona verificação de mínimo")
+
+@enduml

@@ -1,0 +1,49 @@
+@startuml componentes
+!include <C4/C4_Component>
+
+LAYOUT_LEFT_RIGHT()
+
+Person(operador, "Operador de Armazém", "Registra movimentações e realiza conferências físicas")
+Person(supervisor, "Supervisor", "Mantém cadastros, define saldos mínimos e revisa divergências")
+
+Container_Boundary(app_web, "Aplicação Web Monolítica") {
+    Component(ctrl_movimentacao, "Controlador de Movimentação", "Não especificada", "Processa registros de entrada, saída e correções")
+    Component(ctrl_ecommerce, "Controlador de Integração E-commerce", "Não especificada", "Recebe notificações de expedição e gerencia idempotência")
+    Component(ctrl_conferencia, "Controlador de Conferência", "Não especificada", "Registra conferências avulsas e envia lotes")
+    Component(ctrl_revisao, "Controlador de Revisão", "Não especificada", "Gerencia autorização ou rejeição de divergências")
+    Component(ctrl_cadastro, "Controlador de Cadastro", "Não especificada", "Gerencia cadastro de mercadorias e setores")
+    Component(ctrl_consulta, "Controlador de Consulta", "Não especificada", "Fornece extratos, painel de reposição e status")
+    Component(svc_saldo, "Serviço de Cálculo de Saldo", "Não especificada", "Calcula e valida saldos oficiais por mercadoria e setor")
+    Component(svc_notificacao, "Serviço de Notificação", "Não especificada", "Gera alertas quando saldo atinge nível crítico")
+}
+
+Container(processador_lotes, "Processador de Lotes", "Não especificada", "Executa processamento assíncrono de conferências em lote")
+ContainerDb(banco_dados, "Banco de Dados Relacional", "Não especificada", "Armazena movimentações, saldos, conferências, revisões e lotes")
+System_Ext(plataforma_ecommerce, "Plataforma de E-commerce", "Informa mercadorias expedidas em pedidos")
+System_Ext(email_externo, "Serviço de E-mail Externo", "Envia notificações por e-mail")
+
+Rel(operador, ctrl_movimentacao, "Registra entradas e saídas")
+Rel(operador, ctrl_conferencia, "Informa quantidade física ou envia lote")
+Rel(operador, ctrl_consulta, "Consulta extratos, divergências e status de lotes")
+Rel(supervisor, ctrl_cadastro, "Mantém mercadorias e setores")
+Rel(supervisor, ctrl_revisao, "Autoriza ou rejeita divergências")
+Rel(supervisor, ctrl_consulta, "Consulta painel de reposição e revisões")
+Rel(plataforma_ecommerce, ctrl_ecommerce, "Notifica expedições de pedidos")
+Rel(ctrl_ecommerce, plataforma_ecommerce, "Devolve referência da movimentação")
+
+Rel(ctrl_movimentacao, svc_saldo, "Solicita atualização de saldo")
+Rel(ctrl_revisao, ctrl_movimentacao, "Solicita movimentação de correção autorizada")
+Rel(ctrl_revisao, banco_dados, "Persiste decisão e histórico da revisão")
+Rel(ctrl_ecommerce, ctrl_movimentacao, "Solicita registro de saída por pedido")
+Rel(ctrl_conferencia, banco_dados, "Persiste conferência avulsa ou registro de lote")
+Rel(ctrl_conferencia, processador_lotes, "Submete lote para processamento assíncrono")
+Rel(ctrl_conferencia, svc_saldo, "Obtém saldo oficial para comparação avulsa")
+Rel(ctrl_consulta, svc_saldo, "Solicita cálculo de saldo atual")
+Rel(ctrl_cadastro, banco_dados, "Persiste dados mestres")
+Rel(ctrl_movimentacao, banco_dados, "Persiste movimentações")
+Rel(ctrl_ecommerce, banco_dados, "Consulta idempotência e persiste referências")
+Rel(svc_saldo, banco_dados, "Atualiza saldos oficiais")
+Rel(svc_notificacao, email_externo, "Envia alertas de saldo mínimo")
+Rel(svc_saldo, svc_notificacao, "Aciona verificação de mínimo")
+
+@enduml

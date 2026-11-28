@@ -1,0 +1,31 @@
+@startuml componentes
+!include <C4/C4_Component>
+
+LAYOUT_LEFT_RIGHT()
+
+Person(coordenador, "Coordenador", "Cadastra ordens e consulta relatórios operacionais")
+Person(tecnico, "Técnico", "Consulta ordens atribuídas e registra atendimentos")
+
+ContainerDb(banco_dados, "Banco de Dados", "Relacional", "Armazena usuários e ordens de serviço")
+
+Container_Boundary(app_web, "Aplicação Web") {
+    Component(ctrl_auth, "Controlador de Autenticação", "Não especificada", "Valida credenciais e gerencia sessões de acesso")
+    Component(ctrl_os, "Controlador de Ordens", "Não especificada", "Processa cadastro edição e transições de status")
+    Component(ctrl_relatorios, "Controlador de Relatórios", "Não especificada", "Consulta dados históricos e gera resumos por período")
+    Component(svc_regras, "Serviço de Regras de Negócio", "Não especificada", "Aplica validações de estado e permissões de papel")
+    Component(repo_dados, "Repositório de Dados", "Não especificada", "Abstrai operações de leitura e escrita no banco")
+}
+
+Rel(coordenador, ctrl_auth, "Autentica para acessar o sistema")
+Rel(tecnico, ctrl_auth, "Autentica para acessar o sistema")
+Rel(coordenador, ctrl_os, "Gerencia ordens e consulta painel")
+Rel(coordenador, ctrl_relatorios, "Consulta relatórios operacionais filtrados")
+Rel(tecnico, ctrl_os, "Consulta ordens e registra atendimentos")
+Rel(ctrl_auth, repo_dados, "Consulta dados de usuário ativo")
+Rel(ctrl_os, svc_regras, "Delega validação de regras operacionais")
+Rel(ctrl_os, repo_dados, "Persiste e recupera dados das ordens")
+Rel(ctrl_relatorios, repo_dados, "Consulta dados históricos para relatórios")
+Rel(svc_regras, repo_dados, "Consulta estado atual para validações")
+Rel(repo_dados, banco_dados, "Executa consultas e atualizações SQL")
+
+@enduml
